@@ -207,7 +207,7 @@ data = ExtResource("8_k24gi")
 texture = ExtResource("9_83t8w")
 
 [node name="Unit2" parent="Units" instance=ExtResource("2_fp56n")]
-position = Vector2(432, 112)
+position = Vector2(560, 80)
 data = ExtResource("8_k24gi")
 
 [node name="Sprite2D" parent="Units/Unit2" index="0"]

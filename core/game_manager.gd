@@ -16,12 +16,15 @@ var all_buildings: Array[Building] = []
 var overwatch_units: Array[Unit] = []
 var grid_layer: TileMapLayer
 var is_network_game: bool = false
+var is_game_over: bool = false
+var winner_team: int = 0
 
 signal funds_changed(team: int, amount: int)
 signal element_changed(element: Element)
 signal shade_view_toggled(enabled: bool)
 signal unit_registered(unit: Unit)
 signal unit_removed(unit: Unit)
+signal game_over(winner_team: int)
 
 func _ready() -> void:
 	current_element = randi_range(0, Element.size() - 1) as Element
@@ -79,6 +82,19 @@ func remove_unit(unit: Unit) -> void:
 func register_building(building: Building) -> void:
 	if building not in all_buildings:
 		all_buildings.append(building)
+		building.ownership_changed.connect(_on_building_ownership_changed)
+
+# Condición de victoria: quien captura el HQ rival gana.
+# En multijugador ambas máquinas ejecutan la misma acción de captura,
+# así que las dos llegan aquí por sí solas (no hace falta mensaje de red).
+func _on_building_ownership_changed(building: Building) -> void:
+	if is_game_over or building.building_type != "HQ":
+		return
+	if building.team != 1 and building.team != 2:
+		return
+	is_game_over = true
+	winner_team = building.team  # building.team ya es el nuevo dueño
+	game_over.emit(winner_team)
 
 func get_unit_by_id(id: int) -> Unit:
 	for u in all_units:

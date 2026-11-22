@@ -39,6 +39,7 @@ func _ready() -> void:
 	turn_message_label.set_anchors_preset(Control.PRESET_CENTER)
 	turn_message_label.visible = false
 	add_child(turn_message_label)
+	game_manager.game_over.connect(show_game_over)
 
 func _build_game_panel() -> void:
 	funds_panel = PanelContainer.new()
@@ -274,6 +275,68 @@ func update_element() -> void:
 	if unit_style:
 		unit_style.border_color = _current_border_color
 
+func show_game_over(winner: int) -> void:
+	var title: String
+	var subtitle: String
+	var color: Color
+	if game_manager.is_network_game:
+		if winner == game_manager.local_player_id:
+			title = "¡VICTORIA!"
+			subtitle = "Capturaste el HQ enemigo"
+			color = Color(0.4, 1.0, 0.5)
+		else:
+			title = "DERROTA"
+			subtitle = "Capturaron tu HQ"
+			color = Color(1.0, 0.4, 0.4)
+	else:
+		title = "¡Gana el equipo %d!" % winner
+		subtitle = "Capturó el HQ rival"
+		color = Color(1, 1, 1)
+
+	turn_message_label.visible = false
+	# Capa propia y por encima de todo, para tapar menús y bloquear clics
+	var overlay_layer := CanvasLayer.new()
+	overlay_layer.layer = 100
+	add_child(overlay_layer)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.65)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay_layer.add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay_layer.add_child(center)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	center.add_child(vbox)
+
+	var title_label := Label.new()
+	title_label.text = title
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.add_theme_font_size_override("font_size", 32)
+	title_label.add_theme_color_override("font_color", color)
+	vbox.add_child(title_label)
+
+	var sub_label := Label.new()
+	sub_label.text = subtitle
+	sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub_label.add_theme_font_size_override("font_size", 12)
+	vbox.add_child(sub_label)
+
+	var btn := Button.new()
+	btn.text = "Volver al inicio"
+	btn.pressed.connect(_on_play_again_pressed)
+	vbox.add_child(btn)
+	btn.grab_focus()
+
+func _on_play_again_pressed() -> void:
+	# Cierra la conexión (si la hay) y recarga la escena: vuelve al lobby
+	multiplayer.multiplayer_peer = null
+	get_tree().reload_current_scene()
+
 func show_turn_message(message: String) -> void:
 	turn_message_label.text = message
 	turn_message_label.modulate.a = 1.0
@@ -290,3 +353,4 @@ func show_turn_message(message: String) -> void:
 	_turn_tween.tween_interval(1.5)
 	_turn_tween.tween_property(turn_message_label, "modulate:a", 0.0, 0.8)
 	_turn_tween.tween_callback(func(): turn_message_label.visible = false)
+	

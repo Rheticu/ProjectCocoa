@@ -26,7 +26,7 @@ window/stretch/mode="canvas_items"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/SignalVisualizer/plugin.cfg", "res://addons/ai_context_generator/plugin.cfg")
+enabled=PackedStringArray("res://addons/ScriptTitleBar/plugin.cfg", "res://addons/SignalVisualizer/plugin.cfg", "res://addons/ai_context_generator/plugin.cfg")
 
 [input]
 

@@ -29,7 +29,7 @@ func lock() -> void:   _locked = true
 func unlock() -> void: _locked = false
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _locked:
+	if _locked or game_manager.is_game_over:
 		return
 	if ui_layer.production_menu.visible:
 		if event.is_action_pressed("RMClick") or event.is_action_pressed("LMClick"):
