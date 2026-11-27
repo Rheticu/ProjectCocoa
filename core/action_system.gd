@@ -199,6 +199,11 @@ func _validate_special(action: SpecialAction) -> bool:
 	if action.targets.is_empty():
 		action_rejected.emit("Sin targets")
 		return false
+	if action.ability_type == "VOLLEY":
+		var moving: bool = not action.move_path.is_empty() and action.move_path.back() != action.actor.grid_position
+		if moving or action.actor.grid_position != action.actor.original_position:
+			action_rejected.emit("VOLLEY no se puede usar después de moverse")
+			return false
 	return true
 
 func _execute_special(action: SpecialAction) -> void:

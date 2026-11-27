@@ -91,7 +91,7 @@ func show_action_menu(unit: Unit) -> void:
 		has_targets = has_targets and unit.grid_position == unit.original_position
 	var has_thrust_targets = selection_system.has_thrust_targets(unit)
 	var has_bash_targets = selection_system.has_bash_targets(unit)
-	var has_volley_targets = selection_system.has_volley_targets(unit)
+	var has_volley_targets = selection_system.has_volley_targets(unit) and unit.grid_position == unit.original_position
 	var has_overwatch = unit.unit_type == "Cannon" and unit.grid_position == unit.original_position
 	var has_mark_targets = false
 	var has_scorch_targets = false
@@ -821,7 +821,7 @@ func show_production_menu(building: Building) -> void:
 	var shade_count = 0
 	var shades_pos: Array
 	for unit in game_manager.all_units:
-		if unit.is_shade():
+		if unit is Shade and not (unit is Drone):
 			shades_pos.append(unit.grid_position)
 			if unit.team == building.team:
 				shade_count += 1

@@ -9,8 +9,11 @@ extends Node2D
 @onready var current_map_container = $CurrentMap
 @onready var hud = $HUD
 @onready var multiplayer_manager = $MultiplayerManager
-@onready var lobby = $Lobby
+@onready var lobby = get_node_or_null("Lobby")
+
 @export var map_scene: PackedScene
+@export var is_single_player: bool = false
+@export var debug_disable_fog: bool = false
 
 func _ready() -> void:
 	var map = map_scene.instantiate()  # map_scene es la variable exportada
@@ -39,6 +42,9 @@ func _ready() -> void:
 	game_manager.element_changed.connect(func(_e): hud.update_element())
 	game_manager.funds_changed.connect(func(_team, _amount): hud.update_game_panel())
 	turn_manager.turn_started.connect(func(_team): hud.update_game_panel())
+	if is_single_player:
+		start_single_player_game()
+	print(grid_system.map_size)
 
 func _fill_layer(layer: TileMapLayer) -> void:
 	for x in range(grid_system.map_size.x):
@@ -61,3 +67,20 @@ func start_multiplayer_game() -> void:
 		fog_system.recalculate(1)
 		await get_tree().create_timer(0.1).timeout
 		multiplayer_manager.send_initial_state_to_all()
+
+func start_single_player_game() -> void:
+	game_manager.is_single_player = true
+	game_manager.is_network_game = false
+	game_manager.local_player_id = 1
+	hud.update_game_panel()
+	hud.update_element()
+	turn_manager.turn_started.connect(func(team):
+		if team == game_manager.local_player_id:
+			hud.show_turn_message("¡Es tu turno!")
+		else:
+			hud.show_turn_message("¡Turno enemigo!")
+	)
+	if debug_disable_fog:
+		fog_system.enabled = false
+	turn_manager.start_game()
+	fog_system.recalculate(1)

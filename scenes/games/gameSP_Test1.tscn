@@ -1,0 +1,151 @@
+[gd_scene load_steps=34 format=3 uid="uid://cvwrr75t3ual8"]
+
+[ext_resource type="Script" uid="uid://mcejuc7m0x7b" path="res://core/game_root.gd" id="1_enap7"]
+[ext_resource type="PackedScene" uid="uid://b4cp4q5ratiu" path="res://scenes/maps/SP_Map_Test1.tscn" id="2_enap7"]
+[ext_resource type="Script" uid="uid://b7u8jqsdvkpbj" path="res://core/grid_system.gd" id="3_xndg0"]
+[ext_resource type="Script" uid="uid://b27pc62rjm1f7" path="res://core/game_manager.gd" id="4_7hlmq"]
+[ext_resource type="Script" uid="uid://b8dstusmxm57i" path="res://core/turn_manager.gd" id="5_tda4v"]
+[ext_resource type="Script" uid="uid://d000jrtpo0yga" path="res://core/action_system.gd" id="6_a4f8i"]
+[ext_resource type="Script" uid="uid://bpvgdp3hjdcm7" path="res://core/selection_system.gd" id="7_lv61w"]
+[ext_resource type="Script" uid="uid://bkdtf21vedk7j" path="res://core/movement_system.gd" id="8_gr63q"]
+[ext_resource type="Script" uid="uid://bfx1xmu7iv7h1" path="res://core/combat_system.gd" id="9_c5ot0"]
+[ext_resource type="Script" uid="uid://n4gedcdeuy8j" path="res://core/fog_system.gd" id="10_yf6kg"]
+[ext_resource type="Script" uid="uid://cqmmsgbf0knl8" path="res://core/input_controller.gd" id="11_guqtq"]
+[ext_resource type="Script" uid="uid://0n6yowrokfk7" path="res://core/multiplayer_manager.gd" id="12_2hm5r"]
+[ext_resource type="Script" uid="uid://bq441wohcath0" path="res://core/state_hasher.gd" id="13_i4ap7"]
+[ext_resource type="Texture2D" uid="uid://b75htgxqc1en" path="res://art/ui/MovementOverlay.png" id="14_rmpll"]
+[ext_resource type="Texture2D" uid="uid://drae0fhs8giyr" path="res://art/ui/Movement_Overlay_Blue.png" id="15_3efo5"]
+[ext_resource type="Texture2D" uid="uid://ckahndn04mcs5" path="res://art/ui/AttackRangeOverlay.png" id="16_jgsbs"]
+[ext_resource type="Texture2D" uid="uid://ck4phyeloyxra" path="res://art/ui/GreenOverlay.png" id="17_bwj2i"]
+[ext_resource type="Texture2D" uid="uid://dtdwjl5542sfv" path="res://art/ui/Azul1.png" id="18_3jx7k"]
+[ext_resource type="PackedScene" uid="uid://bxkwsol24iq8d" path="res://scenes/ui/HUD.tscn" id="19_ypxcq"]
+[ext_resource type="Script" uid="uid://c0xmwpft5d1fa" path="res://ui/ui_layer.gd" id="20_m8ajs"]
+[ext_resource type="PackedScene" uid="uid://d0fmf4xihfurr" path="res://scenes/ui/ActionMenu.tscn" id="21_v475e"]
+[ext_resource type="PackedScene" uid="uid://3ep8bkob147y" path="res://scenes/ui/ProductionMenu.tscn" id="22_fvcm5"]
+[ext_resource type="Script" uid="uid://bqwaqtx6tluj4" path="res://core/camera.gd" id="23_7kxx2"]
+[ext_resource type="Script" uid="uid://c8wjnfi8o0feq" path="res://core/ai_controller.gd" id="24_kgb77"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vjgi4"]
+texture = ExtResource("14_rmpll")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ocgqw"]
+texture = ExtResource("15_3efo5")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_kyk2p"]
+tile_size = Vector2i(32, 32)
+sources/2 = SubResource("TileSetAtlasSource_ocgqw")
+sources/0 = SubResource("TileSetAtlasSource_vjgi4")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r7sob"]
+texture = ExtResource("16_jgsbs")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_45i86"]
+texture = ExtResource("14_rmpll")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sv1m6"]
+texture = ExtResource("17_bwj2i")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_sv1m6"]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_r7sob")
+sources/1 = SubResource("TileSetAtlasSource_45i86")
+sources/2 = SubResource("TileSetAtlasSource_sv1m6")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_a8wo8"]
+texture = ExtResource("18_3jx7k")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_attvq"]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_a8wo8")
+
+[node name="Game" type="Node2D"]
+script = ExtResource("1_enap7")
+map_scene = ExtResource("2_enap7")
+is_single_player = true
+
+[node name="GridSystem" type="Node" parent="."]
+script = ExtResource("3_xndg0")
+
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("4_7hlmq")
+
+[node name="TurnManager" type="Node" parent="."]
+script = ExtResource("5_tda4v")
+
+[node name="ActionSystem" type="Node" parent="."]
+script = ExtResource("6_a4f8i")
+
+[node name="SelectionSystem" type="Node" parent="."]
+script = ExtResource("7_lv61w")
+
+[node name="MovementSystem" type="Node" parent="."]
+script = ExtResource("8_gr63q")
+
+[node name="CombatSystem" type="Node" parent="."]
+script = ExtResource("9_c5ot0")
+
+[node name="FogSystem" type="Node" parent="."]
+script = ExtResource("10_yf6kg")
+
+[node name="InputController" type="Node" parent="."]
+script = ExtResource("11_guqtq")
+
+[node name="MultiplayerManager" type="Node" parent="."]
+script = ExtResource("12_2hm5r")
+
+[node name="StateHasher" type="Node" parent="."]
+script = ExtResource("13_i4ap7")
+
+[node name="CurrentMap" type="Node2D" parent="."]
+metadata/_edit_lock_ = true
+
+[node name="MoveRangeOverlay" type="TileMapLayer" parent="."]
+modulate = Color(1, 1, 1, 0.6)
+z_index = 2
+tile_set = SubResource("TileSet_kyk2p")
+metadata/_edit_lock_ = true
+
+[node name="AttackRangeOverlay" type="TileMapLayer" parent="."]
+z_index = 2
+tile_set = SubResource("TileSet_sv1m6")
+metadata/_edit_lock_ = true
+
+[node name="CursorHighlight" type="TileMapLayer" parent="."]
+z_index = 2
+tile_set = SubResource("TileSet_attvq")
+metadata/_edit_lock_ = true
+
+[node name="MovementArrow" type="Line2D" parent="."]
+z_index = 7
+width = 5.0
+metadata/_edit_lock_ = true
+
+[node name="HUD" parent="." instance=ExtResource("19_ypxcq")]
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+script = ExtResource("20_m8ajs")
+
+[node name="ActionMenu" parent="UILayer" instance=ExtResource("21_v475e")]
+visible = false
+
+[node name="ProductionMenu" parent="UILayer" instance=ExtResource("22_fvcm5")]
+visible = false
+
+[node name="Camera2D" type="Camera2D" parent="."]
+script = ExtResource("23_7kxx2")
+metadata/_edit_lock_ = true
+
+[node name="AIController" type="Node" parent="."]
+script = ExtResource("24_kgb77")

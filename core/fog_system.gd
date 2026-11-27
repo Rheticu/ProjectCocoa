@@ -44,7 +44,7 @@ func recalculate(viewing_team: int) -> void:
 			if building.team == team:
 				tiles[building.building_position] = true
 		for unit in game_manager.all_units:
-			if unit.team != team and unit.marked_turns > 0:
+			if unit.team != team and unit.marked_turns > 0 and not unit.is_shade():
 				tiles[unit.grid_position] = true
 				if unit.marked2_turns > 0:
 					for dir in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
@@ -59,6 +59,17 @@ func recalculate(viewing_team: int) -> void:
 			for tile in grid_system.get_tiles_in_range(unit.grid_position, unit.vision_range, false):
 				shade_tiles[tile] = true
 				tiles[tile] = true
+		# Shades enemigos marcados: se revelan en la niebla de Shades
+		for unit in game_manager.all_units:
+			if unit.team == team or not unit.is_shade() or unit.marked_turns <= 0:
+				continue
+			shade_tiles[unit.grid_position] = true
+			if unit.marked2_turns > 0:
+				for dir in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+					var adj = unit.grid_position + dir
+					adj.x = posmod(adj.x, grid_system.map_size.x)  # los Shades hacen wrap horizontal
+					if grid_system.is_in_bounds(adj):
+						shade_tiles[adj] = true
 		_shade_visible_tiles[team] = shade_tiles
 	# Solo aplicar visualmente para el equipo local
 	_apply_fog(viewing_team)

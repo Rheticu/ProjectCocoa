@@ -41,7 +41,7 @@ func _begin_turn(team: int) -> void:
 		if unit is TransportUnit:
 			(unit as TransportUnit).ambushed = false
 
-	if not game_manager.is_network_game:
+	if not game_manager.is_network_game and not game_manager.is_single_player:
 		game_manager.local_player_id = team
 
 	turn_started.emit(team)

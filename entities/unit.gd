@@ -46,6 +46,13 @@ var is_loaded: bool = false
 signal moved(new_position: Vector2i)
 
 func _ready() -> void:
+	$HealthLabel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var status_label = get_node_or_null("StatusLabel")
+	if status_label:
+		status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	# El resto de tu código permanece igual...
 	z_index = 7 if is_shade() else 3
 	if data:
 		unit_type = data.unit_type

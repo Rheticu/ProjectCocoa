@@ -1,8 +1,8 @@
 class_name GameManager
 extends Node
 
-var team1_funds: int = 1000
-var team2_funds: int = 2000
+var team1_funds: int = 200000
+var team2_funds: int = 100000
 var team1_income: int = 0
 var team2_income: int = 0
 
@@ -16,6 +16,8 @@ var all_buildings: Array[Building] = []
 var overwatch_units: Array[Unit] = []
 var grid_layer: TileMapLayer
 var is_network_game: bool = false
+var is_single_player: bool = false
+var ai_team: int = 2
 var is_game_over: bool = false
 var winner_team: int = 0
 
@@ -78,6 +80,7 @@ func _is_adjacent(a: Unit, b: Unit) -> bool:
 func remove_unit(unit: Unit) -> void:
 	all_units.erase(unit)
 	unit_removed.emit(unit)
+	_recalculate_all_auras()
 
 func register_building(building: Building) -> void:
 	if building not in all_buildings:

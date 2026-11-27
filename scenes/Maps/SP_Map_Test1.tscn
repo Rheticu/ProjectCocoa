@@ -1,0 +1,445 @@
+[gd_scene load_steps=39 format=4 uid="uid://b4cp4q5ratiu"]
+
+[ext_resource type="Texture2D" uid="uid://00f5seoj7dpb" path="res://art/maps/PlainsSheet1.png" id="1_8gt52"]
+[ext_resource type="Texture2D" uid="uid://dlvuinec2gwnr" path="res://art/maps/RoadsSheet1.png" id="2_fxq2x"]
+[ext_resource type="Texture2D" uid="uid://b0ty2so8fq4v" path="res://art/maps/WaterSheet1.png" id="3_p7hq2"]
+[ext_resource type="Texture2D" uid="uid://cimgomiw77yli" path="res://art/ui/Grid.png" id="4_0b601"]
+[ext_resource type="Texture2D" uid="uid://b450pnrme861d" path="res://art/maps/Fog_Tile.png" id="5_pjy72"]
+[ext_resource type="Texture2D" uid="uid://cuuupeastpfwi" path="res://art/maps/ShadeOverlay.png" id="6_6xbqn"]
+[ext_resource type="PackedScene" uid="uid://cbst1oom7mdbi" path="res://scenes/units/Unit.tscn" id="7_qhr6g"]
+[ext_resource type="Resource" uid="uid://ck7ajhuvf0wl6" path="res://data/units/sword_data.tres" id="8_y0e8n"]
+[ext_resource type="Texture2D" uid="uid://bqcg3j1i7wp6d" path="res://art/units/Sword/Sword1_Red.png" id="9_kyvm7"]
+[ext_resource type="Resource" uid="uid://cy8bxn1s3e3lc" path="res://data/units/archer_data.tres" id="10_7kf1w"]
+[ext_resource type="PackedScene" uid="uid://c041fih0urhca" path="res://scenes/units/Drone.tscn" id="10_skoks"]
+[ext_resource type="Texture2D" uid="uid://cpun5jg4ytt1n" path="res://art/buildings/City/City_Blue.png" id="11_8wmh3"]
+[ext_resource type="Texture2D" uid="uid://cbvpfvwp3g2i2" path="res://art/units/Archer/Archer1_Blue.png" id="11_44bh5"]
+[ext_resource type="Texture2D" uid="uid://nsg5j2rpj7e7" path="res://art/units/Drone/drone_red.png" id="11_v7sym"]
+[ext_resource type="Texture2D" uid="uid://brg3vn4o8ddry" path="res://art/units/Archer/Archer1_Red.png" id="11_wynxu"]
+[ext_resource type="Texture2D" uid="uid://cvvfjdeomufqh" path="res://art/buildings/City/City_Red.png" id="12_ni6jw"]
+[ext_resource type="Texture2D" uid="uid://bepfp61e6g5mf" path="res://art/units/Drone/drone_blue.png" id="15_wynxu"]
+[ext_resource type="PackedScene" uid="uid://p812134ba3to" path="res://scenes/buildings/Building.tscn" id="21_al14x"]
+[ext_resource type="Resource" uid="uid://b415o307sl51" path="res://data/buildings/hq_data.tres" id="22_wmtxb"]
+[ext_resource type="Texture2D" uid="uid://c286ap667yxkj" path="res://art/buildings/HQ/HQ_Blue.png" id="23_al1f4"]
+[ext_resource type="Texture2D" uid="uid://ci0w1pppy5wlf" path="res://art/buildings/HQ/HQ_Red.png" id="24_lg63v"]
+[ext_resource type="Resource" uid="uid://8dwvombq2dls" path="res://data/buildings/city_data.tres" id="25_bx1tm"]
+[ext_resource type="Texture2D" uid="uid://dvc6oxqd66i62" path="res://art/buildings/City/City_Neutral.png" id="26_4inj3"]
+[ext_resource type="Resource" uid="uid://cjqu3u4b2iwnt" path="res://data/buildings/barracks_data.tres" id="27_v2lu3"]
+[ext_resource type="Texture2D" uid="uid://ddipgcrb6qt7k" path="res://art/buildings/Barracks/Barracks_Blue.png" id="28_1eq8r"]
+[ext_resource type="Texture2D" uid="uid://b317sv37nyvo" path="res://art/buildings/Barracks/Barracks_Red.png" id="30_cjmx7"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hyr6f"]
+texture = ExtResource("1_8gt52")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = &"PLAINS"
+1:0/0 = 0
+1:0/0/custom_data_0 = &"PLAINS"
+2:0/0 = 0
+2:0/0/custom_data_0 = &"MOUNTAIN"
+0:1/0 = 0
+0:1/0/custom_data_0 = &"MOUNTAIN"
+1:1/0 = 0
+1:1/0/custom_data_0 = &"FOREST"
+2:1/0 = 0
+2:1/0/custom_data_0 = &"FOREST"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8ln8j"]
+texture = ExtResource("2_fxq2x")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = &"ROAD"
+1:0/0 = 0
+1:0/0/custom_data_0 = &"ROAD"
+2:0/0 = 0
+2:0/0/custom_data_0 = &"ROAD"
+3:0/0 = 0
+3:0/0/custom_data_0 = &"ROAD"
+0:1/0 = 0
+0:1/0/custom_data_0 = &"ROAD"
+1:1/0 = 0
+1:1/0/custom_data_0 = &"ROAD"
+2:1/0 = 0
+2:1/0/custom_data_0 = &"ROAD"
+3:1/0 = 0
+3:1/0/custom_data_0 = &"ROAD"
+0:2/0 = 0
+0:2/0/custom_data_0 = &"ROAD"
+1:2/0 = 0
+1:2/0/custom_data_0 = &"ROAD"
+2:2/0 = 0
+2:2/0/custom_data_0 = &"ROAD"
+3:2/0 = 0
+3:2/0/custom_data_0 = &"ROAD"
+0:3/0 = 0
+0:3/0/custom_data_0 = &"ROAD"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2e1b8"]
+texture = ExtResource("3_p7hq2")
+texture_region_size = Vector2i(32, 32)
+1:0/0 = 0
+1:0/0/custom_data_0 = &"OCEAN"
+2:0/0 = 0
+2:0/0/custom_data_0 = &"OCEAN"
+3:0/0 = 0
+3:0/0/custom_data_0 = &"OCEAN"
+0:1/0 = 0
+0:1/0/custom_data_0 = &"RIVER"
+1:1/0 = 0
+1:1/0/custom_data_0 = &"OCEAN"
+2:1/0 = 0
+2:1/0/custom_data_0 = &"OCEAN"
+3:1/0 = 0
+3:1/0/custom_data_0 = &"OCEAN"
+0:2/0 = 0
+0:2/0/custom_data_0 = &"RIVER"
+1:2/0 = 0
+1:2/0/custom_data_0 = &"OCEAN"
+2:2/0 = 0
+2:2/0/custom_data_0 = &"OCEAN"
+3:2/0 = 0
+3:2/0/custom_data_0 = &"OCEAN"
+0:3/0 = 0
+0:3/0/custom_data_0 = &"RIVER"
+1:3/0 = 0
+1:3/0/custom_data_0 = &"RIVER"
+2:3/0 = 0
+2:3/0/custom_data_0 = &"RIVER"
+3:3/0 = 0
+3:3/0/custom_data_0 = &"RIVER"
+
+[sub_resource type="TileSet" id="TileSet_4oiqb"]
+tile_size = Vector2i(32, 32)
+custom_data_layer_0/name = "terrain_type"
+custom_data_layer_0/type = 21
+sources/7 = SubResource("TileSetAtlasSource_hyr6f")
+sources/8 = SubResource("TileSetAtlasSource_8ln8j")
+sources/9 = SubResource("TileSetAtlasSource_2e1b8")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qxabq"]
+texture = ExtResource("4_0b601")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_d8fes"]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_qxabq")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g7utu"]
+texture = ExtResource("5_pjy72")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_qkj4u"]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_g7utu")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mg4i6"]
+texture = ExtResource("6_6xbqn")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_7fc2k"]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_mg4i6")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_md4sb"]
+texture = ExtResource("5_pjy72")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_mg4i6"]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_md4sb")
+
+[node name="Map1" type="Node2D"]
+metadata/_edit_lock_ = true
+
+[node name="Terrain" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAAAAAAABwAAAAAAAAABAAAABwAAAAEAAAABAAEABwAAAAAAAAACAAEABwAAAAAAAAACAAIABwAAAAEAAAADAAIABwAAAAEAAAAEAAMABwAAAAEAAAAFAAMABwABAAAAAAAGAAQABwAAAAAAAAAHAAUABwAAAAAAAAAIAAUABwABAAAAAAAAAAEABwABAAAAAAAAAAIABwABAAEAAAAAAAMABwAAAAAAAAAAAAQABwAAAAAAAAAAAAUABwAAAAAAAAABAAIABwAAAAAAAAABAAMABwAAAAAAAAABAAQABwAAAAAAAAABAAUABwABAAAAAAACAAAABwAAAAEAAAACAAMABwAAAAAAAAACAAQABwABAAEAAAACAAUACAAAAAIAAAADAAAABwAAAAAAAAADAAEABwAAAAAAAAADAAMABwAAAAAAAAADAAQABwAAAAAAAAADAAUACAACAAIAAAAEAAAABwAAAAAAAAAEAAEABwAAAAAAAAAEAAIABwABAAAAAAAEAAQABwAAAAAAAAAEAAUABwABAAAAAAAFAAAABwAAAAAAAAAFAAEABwAAAAAAAAAFAAIABwABAAEAAAAFAAQABwAAAAAAAAAFAAUABwABAAEAAAAGAAAABwAAAAAAAAAGAAEABwAAAAAAAAAGAAIABwAAAAAAAAAGAAMABwABAAAAAAAGAAUABwAAAAAAAAAHAAAABwAAAAAAAAAHAAEABwABAAAAAAAHAAIABwAAAAAAAAAHAAMABwAAAAAAAAAHAAQABwABAAEAAAAIAAAABwABAAAAAAAIAAQABwAAAAAAAAAJAAAABwAAAAAAAAAJAAEABwABAAAAAAAJAAIABwAAAAEAAAAJAAMABwAAAAEAAAAJAAQACAACAAIAAAAJAAUABwAAAAAAAAAKAAAABwAAAAAAAAAKAAEABwABAAAAAAAKAAIACAABAAIAAAAKAAMACAABAAIAAAAKAAQACAACAAEAAAAKAAUABwABAAEAAAALAAAABwABAAEAAAALAAEABwAAAAAAAAALAAIABwABAAAAAAALAAMABwABAAAAAAALAAQABwABAAAAAAALAAUABwABAAAAAAAMAAAABwAAAAAAAAAMAAEABwAAAAAAAAAMAAIABwABAAAAAAAMAAMABwAAAAAAAAAMAAQABwAAAAAAAAAMAAUABwAAAAAAAAAAAAYABwAAAAAAAAAAAAcABwABAAAAAAABAAYABwABAAAAAAABAAcABwAAAAAAAAACAAYACAABAAIAAAACAAcACAABAAIAAAADAAYABwAAAAEAAAADAAcABwAAAAEAAAAEAAYABwAAAAAAAAAEAAcABwAAAAAAAAAFAAYABwAAAAAAAAAFAAcABwAAAAAAAAAGAAYABwAAAAAAAAAGAAcABwABAAAAAAAHAAYABwAAAAAAAAAHAAcABwABAAEAAAAIAAYABwAAAAEAAAAIAAcABwAAAAAAAAAJAAYABwAAAAAAAAAJAAcABwAAAAEAAAAKAAYABwAAAAAAAAAKAAcABwAAAAEAAAALAAYABwAAAAAAAAALAAcABwAAAAAAAAAMAAYABwAAAAAAAAAMAAcABwABAAEAAAAAAAgABwAAAAAAAAAAAAkABwAAAAAAAAABAAgABwABAAAAAAABAAkABwABAAEAAAACAAgABwAAAAAAAAACAAkABwAAAAAAAAADAAgABwABAAAAAAADAAkABwAAAAAAAAAEAAgABwABAAAAAAAEAAkABwAAAAAAAAAFAAgABwAAAAAAAAAFAAkABwABAAAAAAAGAAgABwAAAAAAAAAGAAkABwAAAAAAAAAHAAgABwAAAAAAAAAHAAkABwABAAAAAAAIAAgABwAAAAAAAAAIAAkABwAAAAAAAAAJAAgABwABAAAAAAAJAAkABwABAAAAAAAKAAgABwABAAAAAAAKAAkABwAAAAEAAAALAAgABwAAAAAAAAALAAkABwAAAAEAAAAMAAgABwAAAAAAAAAMAAkABwABAAAAAAAIAAEABwABAAAAAAAIAAIABwAAAAAAAAAIAAMABwABAAAAAAANAAAABwAAAAAAAAANAAEABwAAAAAAAAANAAIABwAAAAAAAAANAAMABwAAAAAAAAANAAQABwAAAAAAAAANAAUABwAAAAAAAAANAAYABwAAAAAAAAANAAcABwAAAAAAAAANAAgABwAAAAAAAAANAAkABwAAAAAAAAAOAAAABwAAAAAAAAAOAAEABwAAAAAAAAAOAAIABwAAAAAAAAAOAAMABwAAAAAAAAAOAAQABwAAAAAAAAAOAAUABwAAAAAAAAAOAAYABwAAAAAAAAAOAAcABwAAAAAAAAAOAAgABwAAAAAAAAAOAAkABwAAAAAAAAAPAAAABwAAAAAAAAAPAAEABwAAAAAAAAAPAAIABwAAAAAAAAAPAAMABwAAAAAAAAAPAAQABwAAAAAAAAAPAAUABwAAAAAAAAAPAAYABwAAAAAAAAAPAAcABwAAAAAAAAAPAAgABwAAAAAAAAAPAAkABwAAAAAAAAAQAAAABwAAAAAAAAAQAAEABwAAAAAAAAAQAAIABwAAAAAAAAAQAAMABwAAAAAAAAAQAAQABwAAAAAAAAAQAAUABwAAAAAAAAAQAAYABwAAAAAAAAAQAAcABwAAAAAAAAAQAAgABwAAAAAAAAAQAAkABwAAAAAAAAARAAAABwAAAAAAAAARAAEABwAAAAAAAAARAAIABwAAAAAAAAARAAMABwAAAAAAAAARAAQABwAAAAAAAAARAAUABwAAAAAAAAARAAYABwAAAAAAAAARAAcABwAAAAAAAAARAAgABwAAAAAAAAARAAkABwAAAAAAAAASAAAABwAAAAAAAAASAAEABwAAAAAAAAASAAIABwAAAAAAAAASAAMABwAAAAAAAAASAAQABwAAAAAAAAASAAUABwAAAAAAAAASAAYABwAAAAAAAAASAAcABwAAAAAAAAASAAgABwAAAAAAAAASAAkABwAAAAAAAAATAAAABwAAAAAAAAATAAEABwAAAAAAAAATAAIABwAAAAAAAAATAAMABwAAAAAAAAATAAQABwAAAAAAAAATAAUABwAAAAAAAAATAAYABwAAAAAAAAATAAcABwAAAAAAAAATAAgABwAAAAAAAAATAAkABwAAAAAAAAAUAAAABwAAAAAAAAAUAAEABwAAAAAAAAAUAAIABwAAAAAAAAAUAAMABwAAAAAAAAAUAAQABwAAAAAAAAAUAAUABwAAAAAAAAAUAAYABwAAAAAAAAAUAAcABwAAAAAAAAAUAAgABwAAAAAAAAAUAAkABwAAAAAAAAAVAAAABwAAAAAAAAAVAAEABwAAAAAAAAAVAAIABwAAAAAAAAAVAAMABwAAAAAAAAAVAAQABwAAAAAAAAAVAAUABwAAAAAAAAAVAAYABwAAAAAAAAAVAAcABwAAAAAAAAAVAAgABwAAAAAAAAAVAAkABwAAAAAAAAAWAAAABwAAAAAAAAAWAAEABwAAAAAAAAAWAAIABwAAAAAAAAAWAAMABwAAAAAAAAAWAAQABwAAAAAAAAAWAAUABwAAAAAAAAAWAAYABwAAAAAAAAAWAAcABwAAAAAAAAAWAAgABwAAAAAAAAAWAAkABwAAAAAAAAAXAAAABwAAAAAAAAAXAAEABwAAAAAAAAAXAAIABwAAAAAAAAAXAAMABwAAAAAAAAAXAAQABwAAAAAAAAAXAAUABwAAAAAAAAAXAAYABwAAAAAAAAAXAAcABwAAAAAAAAAXAAgABwAAAAAAAAAXAAkABwAAAAAAAAAYAAAABwAAAAAAAAAYAAEABwAAAAAAAAAYAAIABwAAAAAAAAAYAAMABwAAAAAAAAAYAAQABwAAAAAAAAAYAAUABwAAAAAAAAAYAAYABwAAAAAAAAAYAAcABwAAAAAAAAAYAAgABwAAAAAAAAAYAAkABwAAAAAAAAAAAAoABwAAAAAAAAAAAAsABwAAAAAAAAAAAAwABwAAAAAAAAAAAA0ABwAAAAAAAAABAAoABwAAAAAAAAABAAsABwAAAAAAAAABAAwABwAAAAAAAAABAA0ABwAAAAAAAAACAAoABwAAAAAAAAACAAsABwAAAAAAAAACAAwABwAAAAAAAAACAA0ABwAAAAAAAAADAAoABwAAAAAAAAADAAsABwAAAAAAAAADAAwABwAAAAAAAAADAA0ABwAAAAAAAAAEAAoABwAAAAAAAAAEAAsABwAAAAAAAAAEAAwABwAAAAAAAAAEAA0ABwAAAAAAAAAFAAoABwAAAAAAAAAFAAsABwAAAAAAAAAFAAwABwAAAAAAAAAFAA0ABwAAAAAAAAAGAAoABwAAAAAAAAAGAAsABwAAAAAAAAAGAAwABwAAAAAAAAAGAA0ABwAAAAAAAAAHAAoABwAAAAAAAAAHAAsABwAAAAAAAAAHAAwABwAAAAAAAAAHAA0ABwAAAAAAAAAIAAoABwAAAAAAAAAIAAsABwAAAAAAAAAIAAwABwAAAAAAAAAIAA0ABwAAAAAAAAAJAAoABwAAAAAAAAAJAAsABwAAAAAAAAAJAAwABwAAAAAAAAAJAA0ABwAAAAAAAAAKAAoABwAAAAAAAAAKAAsABwAAAAAAAAAKAAwABwAAAAAAAAAKAA0ABwAAAAAAAAALAAoABwAAAAAAAAALAAsABwAAAAAAAAALAAwABwAAAAAAAAALAA0ABwAAAAAAAAAMAAoABwAAAAAAAAAMAAsABwAAAAAAAAAMAAwABwAAAAAAAAAMAA0ABwAAAAAAAAANAAoABwAAAAAAAAANAAsABwAAAAAAAAANAAwABwAAAAAAAAANAA0ABwAAAAAAAAAOAAoABwAAAAAAAAAOAAsABwAAAAAAAAAOAAwABwAAAAAAAAAOAA0ABwAAAAAAAAAPAAoABwAAAAAAAAAPAAsABwAAAAAAAAAPAAwABwAAAAAAAAAPAA0ABwAAAAAAAAAQAAoABwAAAAAAAAAQAAsABwAAAAAAAAAQAAwABwAAAAAAAAAQAA0ABwAAAAAAAAARAAoABwAAAAAAAAARAAsABwAAAAAAAAARAAwABwAAAAAAAAARAA0ABwAAAAAAAAASAAoABwAAAAAAAAASAAsABwAAAAAAAAASAAwABwAAAAAAAAASAA0ABwAAAAAAAAATAAoABwAAAAAAAAATAAsABwAAAAAAAAATAAwABwAAAAAAAAATAA0ABwAAAAAAAAAUAAoABwAAAAAAAAAUAAsABwAAAAAAAAAUAAwABwAAAAAAAAAUAA0ABwAAAAAAAAAVAAoABwAAAAAAAAAVAAsABwAAAAAAAAAVAAwABwAAAAAAAAAVAA0ABwAAAAAAAAAWAAoABwAAAAAAAAAWAAsABwAAAAAAAAAWAAwABwAAAAAAAAAWAA0ABwAAAAAAAAAXAAoABwAAAAAAAAAXAAsABwAAAAAAAAAXAAwABwAAAAAAAAAXAA0ABwAAAAAAAAAYAAoABwAAAAAAAAAYAAsABwAAAAAAAAAYAAwABwAAAAAAAAAYAA0ABwAAAAAAAAA=")
+tile_set = SubResource("TileSet_4oiqb")
+metadata/_edit_lock_ = true
+
+[node name="Grid" type="TileMapLayer" parent="."]
+modulate = Color(1, 1, 1, 0.5)
+z_index = 1
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAABAAIAAAAAAAAAAAABAAMAAAAAAAAAAAACAAMAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAABAAAAAAAAAAAAAAABAAEAAAAAAAAAAAABAAQAAAAAAAAAAAABAAUAAAAAAAAAAAABAAYAAAAAAAAAAAABAAcAAAAAAAAAAAABAAgAAAAAAAAAAAABAAkAAAAAAAAAAAACAAAAAAAAAAAAAAACAAEAAAAAAAAAAAACAAIAAAAAAAAAAAACAAQAAAAAAAAAAAACAAUAAAAAAAAAAAACAAYAAAAAAAAAAAACAAcAAAAAAAAAAAACAAgAAAAAAAAAAAACAAkAAAAAAAAAAAADAAAAAAAAAAAAAAADAAEAAAAAAAAAAAADAAIAAAAAAAAAAAADAAMAAAAAAAAAAAADAAQAAAAAAAAAAAADAAUAAAAAAAAAAAADAAYAAAAAAAAAAAADAAcAAAAAAAAAAAADAAgAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAAEAAAAAAAAAAAAEAAIAAAAAAAAAAAAEAAMAAAAAAAAAAAAEAAQAAAAAAAAAAAAEAAUAAAAAAAAAAAAEAAYAAAAAAAAAAAAEAAcAAAAAAAAAAAAEAAgAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAAAAAAAAAAAAAAAFAAEAAAAAAAAAAAAFAAIAAAAAAAAAAAAFAAMAAAAAAAAAAAAFAAQAAAAAAAAAAAAFAAUAAAAAAAAAAAAFAAYAAAAAAAAAAAAFAAcAAAAAAAAAAAAFAAgAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAAAAAAAAAAAAAAAGAAEAAAAAAAAAAAAGAAIAAAAAAAAAAAAGAAMAAAAAAAAAAAAGAAQAAAAAAAAAAAAGAAUAAAAAAAAAAAAGAAYAAAAAAAAAAAAGAAcAAAAAAAAAAAAGAAgAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAAAAAAAAAAAAAAHAAEAAAAAAAAAAAAHAAIAAAAAAAAAAAAHAAMAAAAAAAAAAAAHAAQAAAAAAAAAAAAHAAUAAAAAAAAAAAAHAAYAAAAAAAAAAAAHAAcAAAAAAAAAAAAHAAgAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAAAAAAAAAAAAAAAIAAEAAAAAAAAAAAAIAAIAAAAAAAAAAAAIAAMAAAAAAAAAAAAIAAQAAAAAAAAAAAAIAAUAAAAAAAAAAAAIAAYAAAAAAAAAAAAIAAcAAAAAAAAAAAAIAAgAAAAAAAAAAAAIAAkAAAAAAAAAAAAJAAAAAAAAAAAAAAAJAAEAAAAAAAAAAAAJAAIAAAAAAAAAAAAJAAMAAAAAAAAAAAAJAAQAAAAAAAAAAAAJAAUAAAAAAAAAAAAJAAYAAAAAAAAAAAAJAAcAAAAAAAAAAAAJAAgAAAAAAAAAAAAJAAkAAAAAAAAAAAAKAAAAAAAAAAAAAAAKAAEAAAAAAAAAAAAKAAIAAAAAAAAAAAAKAAMAAAAAAAAAAAAKAAQAAAAAAAAAAAAKAAUAAAAAAAAAAAAKAAYAAAAAAAAAAAAKAAcAAAAAAAAAAAAKAAgAAAAAAAAAAAAKAAkAAAAAAAAAAAALAAAAAAAAAAAAAAALAAEAAAAAAAAAAAALAAIAAAAAAAAAAAALAAMAAAAAAAAAAAALAAQAAAAAAAAAAAALAAUAAAAAAAAAAAALAAYAAAAAAAAAAAALAAcAAAAAAAAAAAALAAgAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAAAAAAAAAAAAAAMAAEAAAAAAAAAAAAMAAIAAAAAAAAAAAAMAAMAAAAAAAAAAAAMAAQAAAAAAAAAAAAMAAUAAAAAAAAAAAAMAAYAAAAAAAAAAAAMAAcAAAAAAAAAAAAMAAgAAAAAAAAAAAAMAAkAAAAAAAAAAAANAAAAAAAAAAAAAAANAAEAAAAAAAAAAAANAAIAAAAAAAAAAAANAAMAAAAAAAAAAAANAAQAAAAAAAAAAAANAAUAAAAAAAAAAAANAAYAAAAAAAAAAAANAAcAAAAAAAAAAAANAAgAAAAAAAAAAAANAAkAAAAAAAAAAAAOAAAAAAAAAAAAAAAOAAEAAAAAAAAAAAAOAAIAAAAAAAAAAAAOAAMAAAAAAAAAAAAOAAQAAAAAAAAAAAAOAAUAAAAAAAAAAAAOAAYAAAAAAAAAAAAOAAcAAAAAAAAAAAAOAAgAAAAAAAAAAAAOAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAABAAoAAAAAAAAAAAABAAsAAAAAAAAAAAABAAwAAAAAAAAAAAABAA0AAAAAAAAAAAACAAoAAAAAAAAAAAACAAsAAAAAAAAAAAACAAwAAAAAAAAAAAACAA0AAAAAAAAAAAADAAoAAAAAAAAAAAADAAsAAAAAAAAAAAADAAwAAAAAAAAAAAADAA0AAAAAAAAAAAAEAAoAAAAAAAAAAAAEAAsAAAAAAAAAAAAEAAwAAAAAAAAAAAAEAA0AAAAAAAAAAAAFAAoAAAAAAAAAAAAFAAsAAAAAAAAAAAAFAAwAAAAAAAAAAAAFAA0AAAAAAAAAAAAGAAoAAAAAAAAAAAAGAAsAAAAAAAAAAAAGAAwAAAAAAAAAAAAGAA0AAAAAAAAAAAAHAAoAAAAAAAAAAAAHAAsAAAAAAAAAAAAHAAwAAAAAAAAAAAAHAA0AAAAAAAAAAAAIAAoAAAAAAAAAAAAIAAsAAAAAAAAAAAAIAAwAAAAAAAAAAAAIAA0AAAAAAAAAAAAJAAoAAAAAAAAAAAAJAAsAAAAAAAAAAAAJAAwAAAAAAAAAAAAJAA0AAAAAAAAAAAAKAAoAAAAAAAAAAAAKAAsAAAAAAAAAAAAKAAwAAAAAAAAAAAAKAA0AAAAAAAAAAAALAAoAAAAAAAAAAAALAAsAAAAAAAAAAAALAAwAAAAAAAAAAAALAA0AAAAAAAAAAAAMAAoAAAAAAAAAAAAMAAsAAAAAAAAAAAAMAAwAAAAAAAAAAAAMAA0AAAAAAAAAAAANAAoAAAAAAAAAAAANAAsAAAAAAAAAAAANAAwAAAAAAAAAAAANAA0AAAAAAAAAAAAOAAoAAAAAAAAAAAAOAAsAAAAAAAAAAAAOAAwAAAAAAAAAAAAOAA0AAAAAAAAAAAAPAAAAAAAAAAAAAAAPAAEAAAAAAAAAAAAPAAIAAAAAAAAAAAAPAAMAAAAAAAAAAAAPAAQAAAAAAAAAAAAPAAUAAAAAAAAAAAAPAAYAAAAAAAAAAAAPAAcAAAAAAAAAAAAPAAgAAAAAAAAAAAAPAAkAAAAAAAAAAAAPAAoAAAAAAAAAAAAPAAsAAAAAAAAAAAAPAAwAAAAAAAAAAAAPAA0AAAAAAAAAAAAQAAAAAAAAAAAAAAAQAAEAAAAAAAAAAAAQAAIAAAAAAAAAAAAQAAMAAAAAAAAAAAAQAAQAAAAAAAAAAAAQAAUAAAAAAAAAAAAQAAYAAAAAAAAAAAAQAAcAAAAAAAAAAAAQAAgAAAAAAAAAAAAQAAkAAAAAAAAAAAAQAAoAAAAAAAAAAAAQAAsAAAAAAAAAAAAQAAwAAAAAAAAAAAAQAA0AAAAAAAAAAAARAAAAAAAAAAAAAAARAAEAAAAAAAAAAAARAAIAAAAAAAAAAAARAAMAAAAAAAAAAAARAAQAAAAAAAAAAAARAAUAAAAAAAAAAAARAAYAAAAAAAAAAAARAAcAAAAAAAAAAAARAAgAAAAAAAAAAAARAAkAAAAAAAAAAAARAAoAAAAAAAAAAAARAAsAAAAAAAAAAAARAAwAAAAAAAAAAAARAA0AAAAAAAAAAAASAAAAAAAAAAAAAAASAAEAAAAAAAAAAAASAAIAAAAAAAAAAAASAAMAAAAAAAAAAAASAAQAAAAAAAAAAAASAAUAAAAAAAAAAAASAAYAAAAAAAAAAAASAAcAAAAAAAAAAAASAAgAAAAAAAAAAAASAAkAAAAAAAAAAAASAAoAAAAAAAAAAAASAAsAAAAAAAAAAAASAAwAAAAAAAAAAAASAA0AAAAAAAAAAAATAAAAAAAAAAAAAAATAAEAAAAAAAAAAAATAAIAAAAAAAAAAAATAAMAAAAAAAAAAAATAAQAAAAAAAAAAAATAAUAAAAAAAAAAAATAAYAAAAAAAAAAAATAAcAAAAAAAAAAAATAAgAAAAAAAAAAAATAAkAAAAAAAAAAAATAAoAAAAAAAAAAAATAAsAAAAAAAAAAAATAAwAAAAAAAAAAAATAA0AAAAAAAAAAAAUAAAAAAAAAAAAAAAUAAEAAAAAAAAAAAAUAAIAAAAAAAAAAAAUAAMAAAAAAAAAAAAUAAQAAAAAAAAAAAAUAAUAAAAAAAAAAAAUAAYAAAAAAAAAAAAUAAcAAAAAAAAAAAAUAAgAAAAAAAAAAAAUAAkAAAAAAAAAAAAUAAoAAAAAAAAAAAAUAAsAAAAAAAAAAAAUAAwAAAAAAAAAAAAUAA0AAAAAAAAAAAAVAAAAAAAAAAAAAAAVAAEAAAAAAAAAAAAVAAIAAAAAAAAAAAAVAAMAAAAAAAAAAAAVAAQAAAAAAAAAAAAVAAUAAAAAAAAAAAAVAAYAAAAAAAAAAAAVAAcAAAAAAAAAAAAVAAgAAAAAAAAAAAAVAAkAAAAAAAAAAAAVAAoAAAAAAAAAAAAVAAsAAAAAAAAAAAAVAAwAAAAAAAAAAAAVAA0AAAAAAAAAAAAWAAAAAAAAAAAAAAAWAAEAAAAAAAAAAAAWAAIAAAAAAAAAAAAWAAMAAAAAAAAAAAAWAAQAAAAAAAAAAAAWAAUAAAAAAAAAAAAWAAYAAAAAAAAAAAAWAAcAAAAAAAAAAAAWAAgAAAAAAAAAAAAWAAkAAAAAAAAAAAAWAAoAAAAAAAAAAAAWAAsAAAAAAAAAAAAWAAwAAAAAAAAAAAAWAA0AAAAAAAAAAAAXAAAAAAAAAAAAAAAXAAEAAAAAAAAAAAAXAAIAAAAAAAAAAAAXAAMAAAAAAAAAAAAXAAQAAAAAAAAAAAAXAAUAAAAAAAAAAAAXAAYAAAAAAAAAAAAXAAcAAAAAAAAAAAAXAAgAAAAAAAAAAAAXAAkAAAAAAAAAAAAXAAoAAAAAAAAAAAAXAAsAAAAAAAAAAAAXAAwAAAAAAAAAAAAXAA0AAAAAAAAAAAAYAAAAAAAAAAAAAAAYAAEAAAAAAAAAAAAYAAIAAAAAAAAAAAAYAAMAAAAAAAAAAAAYAAQAAAAAAAAAAAAYAAUAAAAAAAAAAAAYAAYAAAAAAAAAAAAYAAcAAAAAAAAAAAAYAAgAAAAAAAAAAAAYAAkAAAAAAAAAAAAYAAoAAAAAAAAAAAAYAAsAAAAAAAAAAAAYAAwAAAAAAAAAAAAYAA0AAAAAAAAAAAA=")
+tile_set = SubResource("TileSet_d8fes")
+metadata/_edit_lock_ = true
+
+[node name="Fog" type="TileMapLayer" parent="."]
+visible = false
+z_index = 8
+tile_set = SubResource("TileSet_qkj4u")
+metadata/_edit_lock_ = true
+
+[node name="ShadeOverlay" type="TileMapLayer" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0.8)
+z_index = 4
+tile_set = SubResource("TileSet_7fc2k")
+metadata/_edit_lock_ = true
+
+[node name="ShadeFog" type="TileMapLayer" parent="."]
+visible = false
+z_index = 7
+tile_set = SubResource("TileSet_mg4i6")
+metadata/_edit_lock_ = true
+
+[node name="Units" type="Node2D" parent="."]
+metadata/_edit_lock_ = true
+
+[node name="Unit" parent="Units" instance=ExtResource("7_qhr6g")]
+position = Vector2(336, 16)
+team = 2
+data = ExtResource("8_y0e8n")
+
+[node name="Sprite2D" parent="Units/Unit" index="0"]
+texture = ExtResource("9_kyvm7")
+
+[node name="Unit4" parent="Units" instance=ExtResource("7_qhr6g")]
+position = Vector2(176, 176)
+team = 2
+data = ExtResource("10_7kf1w")
+
+[node name="Sprite2D" parent="Units/Unit4" index="0"]
+texture = ExtResource("11_wynxu")
+
+[node name="Unit2" parent="Units" instance=ExtResource("7_qhr6g")]
+position = Vector2(208, 240)
+data = ExtResource("10_7kf1w")
+
+[node name="Sprite2D" parent="Units/Unit2" index="0"]
+texture = ExtResource("11_44bh5")
+
+[node name="Unit6" parent="Units" instance=ExtResource("7_qhr6g")]
+position = Vector2(208, 272)
+data = ExtResource("10_7kf1w")
+
+[node name="Sprite2D" parent="Units/Unit6" index="0"]
+texture = ExtResource("11_44bh5")
+
+[node name="Unit7" parent="Units" instance=ExtResource("7_qhr6g")]
+position = Vector2(208, 208)
+data = ExtResource("10_7kf1w")
+
+[node name="Sprite2D" parent="Units/Unit7" index="0"]
+texture = ExtResource("11_44bh5")
+
+[node name="Unit5" parent="Units" instance=ExtResource("7_qhr6g")]
+position = Vector2(240, 240)
+data = ExtResource("10_7kf1w")
+
+[node name="Sprite2D" parent="Units/Unit5" index="0"]
+texture = ExtResource("11_44bh5")
+
+[node name="Unit3" parent="Units" instance=ExtResource("7_qhr6g")]
+position = Vector2(176, 240)
+data = ExtResource("10_7kf1w")
+
+[node name="Sprite2D" parent="Units/Unit3" index="0"]
+texture = ExtResource("11_44bh5")
+
+[node name="Drone" parent="Units" instance=ExtResource("10_skoks")]
+position = Vector2(240, 208)
+team = 2
+
+[node name="Sprite2D" parent="Units/Drone" index="0"]
+texture = ExtResource("11_v7sym")
+
+[node name="Drone2" parent="Units" instance=ExtResource("10_skoks")]
+position = Vector2(176, 272)
+team = 2
+
+[node name="Sprite2D" parent="Units/Drone2" index="0"]
+texture = ExtResource("11_v7sym")
+
+[node name="Drone3" parent="Units" instance=ExtResource("10_skoks")]
+position = Vector2(176, 208)
+team = 1
+
+[node name="Sprite2D" parent="Units/Drone3" index="0"]
+texture = ExtResource("15_wynxu")
+
+[node name="Buildings" type="Node2D" parent="."]
+metadata/_edit_lock_ = true
+
+[node name="Building" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(304, 272)
+team = 1
+data = ExtResource("22_wmtxb")
+
+[node name="Sprite2D" parent="Buildings/Building" index="0"]
+texture = ExtResource("23_al1f4")
+
+[node name="Building8" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(144, 304)
+team = 1
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building8" index="0"]
+texture = ExtResource("11_8wmh3")
+
+[node name="Building9" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(368, 272)
+team = 1
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building9" index="0"]
+texture = ExtResource("11_8wmh3")
+
+[node name="Building10" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(48, 48)
+team = 2
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building10" index="0"]
+texture = ExtResource("12_ni6jw")
+
+[node name="Building11" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(272, 16)
+team = 2
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building11" index="0"]
+texture = ExtResource("12_ni6jw")
+
+[node name="Building2" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(112, 48)
+team = 2
+data = ExtResource("22_wmtxb")
+
+[node name="Sprite2D" parent="Buildings/Building2" index="0"]
+texture = ExtResource("24_lg63v")
+
+[node name="Building3" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(272, 304)
+team = 1
+data = ExtResource("27_v2lu3")
+
+[node name="Sprite2D" parent="Buildings/Building3" index="0"]
+texture = ExtResource("28_1eq8r")
+
+[node name="Building7" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(144, 16)
+team = 2
+data = ExtResource("27_v2lu3")
+
+[node name="Sprite2D" parent="Buildings/Building7" index="0"]
+texture = ExtResource("30_cjmx7")
+
+[node name="Building4" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(80, 272)
+team = 1
+data = ExtResource("27_v2lu3")
+
+[node name="Sprite2D" parent="Buildings/Building4" index="0"]
+texture = ExtResource("28_1eq8r")
+
+[node name="Building6" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(336, 48)
+team = 2
+data = ExtResource("27_v2lu3")
+
+[node name="Sprite2D" parent="Buildings/Building6" index="0"]
+texture = ExtResource("30_cjmx7")
+
+[node name="Building5" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(176, 144)
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building5" index="0"]
+texture = ExtResource("26_4inj3")
+
+[node name="Building12" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(240, 176)
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building12" index="0"]
+texture = ExtResource("26_4inj3")
+
+[node name="Building13" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(400, 144)
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building13" index="0"]
+texture = ExtResource("26_4inj3")
+
+[node name="Building14" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(16, 176)
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building14" index="0"]
+texture = ExtResource("26_4inj3")
+
+[node name="Building15" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(240, 80)
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building15" index="0"]
+texture = ExtResource("26_4inj3")
+
+[node name="Building16" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(176, 240)
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building16" index="0"]
+texture = ExtResource("26_4inj3")
+
+[node name="Building17" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(80, 112)
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building17" index="0"]
+texture = ExtResource("26_4inj3")
+
+[node name="Building18" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(336, 208)
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building18" index="0"]
+texture = ExtResource("26_4inj3")
+
+[node name="Building19" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(176, 304)
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building19" index="0"]
+texture = ExtResource("26_4inj3")
+
+[node name="Building20" parent="Buildings" instance=ExtResource("21_al14x")]
+position = Vector2(240, 16)
+data = ExtResource("25_bx1tm")
+
+[node name="Sprite2D" parent="Buildings/Building20" index="0"]
+texture = ExtResource("26_4inj3")
+
+[editable path="Units/Unit"]
+[editable path="Units/Unit4"]
+[editable path="Units/Unit2"]
+[editable path="Units/Unit6"]
+[editable path="Units/Unit7"]
+[editable path="Units/Unit5"]
+[editable path="Units/Unit3"]
+[editable path="Units/Drone"]
+[editable path="Units/Drone2"]
+[editable path="Units/Drone3"]
+[editable path="Buildings/Building"]
+[editable path="Buildings/Building8"]
+[editable path="Buildings/Building9"]
+[editable path="Buildings/Building10"]
+[editable path="Buildings/Building11"]
+[editable path="Buildings/Building2"]
+[editable path="Buildings/Building3"]
+[editable path="Buildings/Building7"]
+[editable path="Buildings/Building4"]
+[editable path="Buildings/Building6"]
+[editable path="Buildings/Building5"]
+[editable path="Buildings/Building12"]
+[editable path="Buildings/Building13"]
+[editable path="Buildings/Building14"]
+[editable path="Buildings/Building15"]
+[editable path="Buildings/Building16"]
+[editable path="Buildings/Building17"]
+[editable path="Buildings/Building18"]
+[editable path="Buildings/Building19"]
+[editable path="Buildings/Building20"]

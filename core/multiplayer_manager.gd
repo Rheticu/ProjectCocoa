@@ -78,6 +78,7 @@ func _on_connection_failed() -> void:
 
 func _on_peer_disconnected(_id: int) -> void:
 	is_network_connected = false
+	_incoming_queue.clear()
 	disconnected.emit()
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -176,22 +177,41 @@ func send_action(action_dict: Dictionary) -> void:
 		return
 	rpc("receive_action", action_dict)
 
+# Cola de acciones entrantes. Las acciones remotas pueden tardar (animaciones),
+# y el RPC puede llegar de nuevo mientras la anterior sigue en curso. Se encolan
+# y se atienden de una en una, en el orden de llegada.
+var _incoming_queue: Array[Dictionary] = []
+var _processing_incoming: bool = false
+
 @rpc("any_peer", "reliable")
 func receive_action(action_dict: Dictionary) -> void:
 	var sender = multiplayer.get_remote_sender_id()
 	var sender_player = 1 if sender == 1 else 2
 	if sender_player == player_id:
 		return
+	_incoming_queue.append(action_dict)
+	if _processing_incoming:
+		return  # ya hay un procesador activo; atenderá este mensaje en su turno
+	_processing_incoming = true
+	while not _incoming_queue.is_empty():
+		var next: Dictionary = _incoming_queue.pop_front()
+		await _process_incoming_action(next)
+	_processing_incoming = false
+
+func _process_incoming_action(action_dict: Dictionary) -> void:
+	# Se deserializa AQUÍ (no al llegar): así las unidades que busca por id
+	# ya reflejan el resultado de las acciones anteriores de la cola.
 	var action = _deserialize_action(action_dict)
-	if action:
-		await action_system.execute_remote(action)
-		if action_dict.get("show_ambush_effect", false):
-			var unit = (action as MoveAction).actor
-			if is_instance_valid(unit):
-				get_node("../UILayer")._show_ambush_effect(unit.global_position)
-		send_checksum(action_dict.get("type", "unknown"))
-	else:
+	if not action:
 		push_error("MultiplayerManager: no se pudo deserializar la acción: " + str(action_dict))
+		return
+	await action_system.execute_remote(action)
+	if action_dict.get("show_ambush_effect", false):
+		var unit = (action as MoveAction).actor
+		if is_instance_valid(unit):
+			get_node("../UILayer")._show_ambush_effect(unit.global_position)
+	send_checksum(action_dict.get("type", "unknown"))
+
 # ══════════════════════════════════════════════════════════════════════════════
 # SERIALIZACIÓN / DESERIALIZACIÓN
 # ══════════════════════════════════════════════════════════════════════════════
@@ -208,14 +228,14 @@ func _deserialize_action(d: Dictionary) -> BaseAction:
 		BaseAction.Type.MOVE:
 			var actor = game_manager.get_unit_by_id(d["actor_id"])
 			if not actor: return null
-			var action = MoveAction.new(actor, _unpack_path(d), d.get("is_wrapped", false))
+			var action = MoveAction.new(actor, _unpack_path(d))
 			return action
 
 		BaseAction.Type.ATTACK:
 			var actor  = game_manager.get_unit_by_id(d["actor_id"])
 			var target = game_manager.get_unit_by_id(d["target_id"])
 			if not actor or not target: return null
-			return AttackAction.new(actor, target, _unpack_path(d), d.get("is_wrapped", false))
+			return AttackAction.new(actor, target, _unpack_path(d))
 
 		BaseAction.Type.ABILITY:
 			var actor  = game_manager.get_unit_by_id(d["actor_id"])
@@ -291,7 +311,6 @@ func _deserialize_action(d: Dictionary) -> BaseAction:
 			if not transport: return null
 			var action = UnloadAction.new(transport, Vector2i(d["tile_x"], d["tile_y"]))
 			action.move_path = _unpack_path(d)
-			action.is_wrapped = d.get("is_wrapped", false)
 			return action
 
 	push_error("MultiplayerManager: tipo desconocido type_int=%d" % type_int)
@@ -304,17 +323,6 @@ func _unpack_path(d: Dictionary) -> Array[Vector2i]:
 	for i in range(px.size()):
 		path.append(Vector2i(px[i], py[i]))
 	return path
-
-# ══════════════════════════════════════════════════════════════════════════════
-# SYNC DE IDs DE UNIDADES PRODUCIDAS
-# ══════════════════════════════════════════════════════════════════════════════
-
-@rpc("authority", "reliable")
-func receive_new_unit_id(new_id: int, gx: int, gy: int, team: int) -> void:
-	for unit in game_manager.all_units:
-		if unit.grid_position == Vector2i(gx, gy) and unit.team == team and unit.unit_id == -1:
-			unit.unit_id = new_id
-			return
 
 func send_checksum(action_name: String) -> void:
 	if not is_multiplayer_active():

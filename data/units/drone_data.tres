@@ -9,6 +9,6 @@ script = ExtResource("1_28gc8")
 unit_type = "Drone"
 attack = 25
 is_shade = true
-cost = 1000
+cost = 2000
 sprite_team1 = ExtResource("2_lhcfp")
 sprite_team2 = ExtResource("3_de26s")

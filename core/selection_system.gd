@@ -96,8 +96,10 @@ func has_bash_targets(unit: Unit) -> bool:
 	return false
 
 func has_volley_targets(unit: Unit) -> bool:
-	var reachable = movement_system.get_reachable_cells(unit)
-	for center in reachable:
+	if unit.grid_position != unit.original_position:
+		return false
+	var centers = grid_system.get_tiles_in_range(unit.grid_position, unit.attack_range, false)
+	for center in centers:
 		for dir in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			var pos = center + dir
 			for target in game_manager.all_units:
