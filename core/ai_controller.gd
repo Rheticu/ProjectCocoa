@@ -10,7 +10,7 @@ extends Node
 @onready var combat_system = $"../CombatSystem"
 
 var is_thinking: bool = false
-const PRODUCIBLE_TYPES: Array[String] = ["Sword", "Archer", "Spear"]
+const PRODUCIBLE_TYPES: Array[String] = ["Sword", "Archer", "Spear", "Cannon"]
 const UPGRADE_WEIGHT_EXP: float = 0.5
 const MAX_AI_SHADES: int = 5
 const PRODUCER_TILE_PENALTY: float = 400.0
@@ -25,6 +25,9 @@ const SPECIAL_BY_TYPE: Dictionary = {"Sword": "THRUST", "Spear": "BASH", "Archer
 const SPECIAL_FACTORS: Dictionary = {"THRUST": 0.8, "BASH": 0.7, "VOLLEY": 0.6}
 const SPECIAL_MIN_MATCHUP: float = -0.5
 const MIN_SPECIAL_SCORE: float = 150.0
+const AI_GROUND_TYPES: Array[String] = ["Sword", "Archer", "Spear", "Cannon"]
+const MAX_AI_DRONES: int = 6
+const DIVIDE_MIN_HP: int = 80
 
 var team: int:
 	get: return game_manager.ai_team
@@ -139,7 +142,7 @@ func _get_building_options(building: Building) -> Array[UnitData]:
 func _get_ai_units() -> Array[Unit]:
 	var result: Array[Unit] = []
 	for u in game_manager.all_units:
-		if u.team == team and not u.is_shade() and not u.is_loaded and u.unit_type in PRODUCIBLE_TYPES:
+		if u.team == team and not u.is_shade() and not u.is_loaded and u.unit_type in AI_GROUND_TYPES:
 			result.append(u)
 	return result
 
@@ -225,6 +228,10 @@ func _move_units() -> void:
 			return
 		if not is_instance_valid(unit):
 			continue
+		if unit.unit_type == "Cannon":
+			await _play_cannon(unit, squatter)
+			await get_tree().create_timer(0.15).timeout
+			continue
 		# Unidades sobre un edificio ajeno siguen capturando
 		if claimed.has(unit.grid_position) and claimed[unit.grid_position] == unit:
 			await _try_capture(unit)
@@ -306,7 +313,7 @@ func _find_best_attack(unit: Unit) -> Dictionary:
 		return {}
 	var best: Dictionary = {}
 	var best_score := -INF
-	for tile in movement_system.get_reachable_cells(unit):
+	for tile in _attack_tiles_for(unit):
 		if not _is_tile_free_for(unit, tile):
 			continue
 		for enemy in enemies:
@@ -453,6 +460,8 @@ func _move_shades(late: bool = false) -> void:
 		if target == Vector2i(-1, -1):
 			continue
 		await _move_toward(unit, target)
+		if is_instance_valid(unit) and unit.unit_type == "Drone":
+			await _try_divide(unit, target)
 		await get_tree().create_timer(0.15).timeout
 
 func _get_ability_enemy_targets() -> Array[Unit]:
@@ -774,7 +783,7 @@ func _find_forced_attack(unit: Unit, target: Unit) -> Dictionary:
 		return {}
 	var best: Dictionary = {}
 	var best_move := 999999
-	for tile in movement_system.get_reachable_cells(unit):
+	for tile in _attack_tiles_for(unit):
 		if not _is_tile_free_for(unit, tile):
 			continue
 		if grid_system.manhattan_distance(tile, target.grid_position, unit.is_shade()) > unit.attack_range:
@@ -883,3 +892,95 @@ func _execute_special(unit: Unit, best: Dictionary) -> bool:
 		after.append(str(t.health) if is_instance_valid(t) else "destruido")
 	print("    HP restante: %s" % [after])
 	return true
+
+func _attack_tiles_for(unit: Unit) -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	if unit.unit_type == "Cannon":
+		tiles.append(unit.grid_position)
+	else:
+		for t in movement_system.get_reachable_cells(unit):
+			tiles.append(t)
+	return tiles
+
+func _cannon_in_contact_zone(unit: Unit) -> bool:
+	for enemy in _get_visible_enemies(false):
+		var d = grid_system.manhattan_distance(unit.grid_position, enemy.grid_position)
+		if d <= unit.attack_range + enemy.movement_range + 1:
+			return true
+	return false
+
+func _get_cannon_target(unit: Unit) -> Vector2i:
+	var best_pos := Vector2i(-1, -1)
+	var best_dist := 999999
+	# Enemigo visible más cercano
+	for enemy in _get_visible_enemies(false):
+		var d = grid_system.manhattan_distance(unit.grid_position, enemy.grid_position)
+		if d < best_dist:
+			best_dist = d
+			best_pos = enemy.grid_position
+	if best_pos != Vector2i(-1, -1):
+		return best_pos
+	# Si no hay, la unidad aliada más cercana (que no sea otro Cannon)
+	for ally in _get_ai_units():
+		if ally == unit or ally.unit_type == "Cannon":
+			continue
+		var d = grid_system.manhattan_distance(unit.grid_position, ally.grid_position)
+		if d < best_dist:
+			best_dist = d
+			best_pos = ally.grid_position
+	if best_pos != Vector2i(-1, -1):
+		return best_pos
+	return _get_enemy_hq_position()
+
+func _play_cannon(unit: Unit, squatter: Unit) -> void:
+	# 1) Atacar sin moverse (primero al ocupante del HQ)
+	if is_instance_valid(squatter) and await _try_attack(unit, squatter):
+		return
+	if await _try_attack(unit):
+		return
+	# 2) Enemigos cerca de nuestro alcance: overwatch
+	if _cannon_in_contact_zone(unit):
+		print("  Cannon %s: overwatch en %s" % [unit.unit_id, unit.grid_position])
+		await action_system.execute_remote(OverwatchAction.new(unit))
+		return
+	# 3) Avanzar
+	var target = _get_cannon_target(unit)
+	if target == Vector2i(-1, -1):
+		return
+	await _move_toward(unit, target)
+
+func _count_ai_drones() -> int:
+	var n := 0
+	for u in game_manager.all_units:
+		if u.team == team and u.unit_type == "Drone":
+			n += 1
+	return n
+
+func _new_unit_id() -> int:
+	var id := randi_range(1, 999999)
+	while game_manager.get_unit_by_id(id) != null:
+		id = randi_range(1, 999999)
+	return id
+
+func _try_divide(unit: Unit, target: Vector2i) -> void:
+	var drone := unit as Drone
+	if drone == null or drone.health < DIVIDE_MIN_HP or _count_ai_drones() >= MAX_AI_DRONES:
+		return
+	var best_tile := Vector2i(-1, -1)
+	var best_dist := 999999
+	for dir in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var pos: Vector2i = drone.grid_position + dir
+		if not grid_system.is_in_bounds(pos) or not _is_tile_free_for(drone, pos):
+			continue
+		var d = grid_system.manhattan_distance(pos, target, true)
+		if d < best_dist:
+			best_dist = d
+			best_tile = pos
+	if best_tile == Vector2i(-1, -1):
+		return
+	var hp_before: int = drone.health
+	var action := DivideAction.new(drone, best_tile)
+	action.new_unit_id = _new_unit_id()  # en acciones remotas el ActionSystem no lo genera
+	print("  Drone %s: DIVIDE desde %s hacia %s (HP %d -> 2 x %d)" % [drone.unit_id, drone.grid_position, best_tile, hp_before, int(hp_before * 0.4)])
+	await action_system.execute_remote(action)
+	await get_tree().create_timer(0.3).timeout

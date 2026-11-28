@@ -15,6 +15,7 @@ const MAX_PEERS := 2
 # ── Estado ────────────────────────────────────────────────────────────────────
 var player_id:    int  = 0
 var is_network_connected: bool = false
+var lobby_id: int = 0
 
 # ── Señales ───────────────────────────────────────────────────────────────────
 signal connected_as_host
@@ -23,16 +24,38 @@ signal peer_joined
 signal disconnected
 signal game_ready
 
+
+func _ready() -> void:
+	Steam.lobby_created.connect(_on_lobby_created)
+	Steam.lobby_joined.connect(_on_lobby_joined)
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # CONEXIÓN
 # ══════════════════════════════════════════════════════════════════════════════
 
 func host_game() -> bool:
-	var peer = ENetMultiplayerPeer.new()
-	var err = peer.create_server(PORT, MAX_PEERS)
-	if err != OK:
-		push_error("MultiplayerManager: no se pudo crear servidor (error %d)" % err)
+	if not SteamManager.is_steam_ready:
+		push_error("MultiplayerManager: Steam no está inicializado")
 		return false
+	# La creación del lobby es asíncrona; el resultado llega en _on_lobby_created
+	Steam.createLobby(Steam.LOBBY_TYPE_FRIENDS_ONLY, MAX_PEERS)
+	return true
+
+func _on_lobby_created(result: int, new_lobby_id: int) -> void:
+	if result != 1:  # 1 = OK
+		push_error("MultiplayerManager: no se pudo crear el lobby (resultado %d)" % result)
+		return
+	lobby_id = new_lobby_id
+	print("Lobby creado. ID: ", lobby_id)
+	DisplayServer.clipboard_set(str(lobby_id))
+
+	var peer := SteamMultiplayerPeer.new()
+	var err = peer.create_host(0)
+	if err != OK:
+		push_error("MultiplayerManager: no se pudo crear el host (error %d)" % err)
+		return
+	peer.server_relay = true
 	multiplayer.set_multiplayer_peer(peer)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
@@ -40,19 +63,42 @@ func host_game() -> bool:
 	game_manager.local_player_id = 1
 	is_network_connected = true
 	connected_as_host.emit()
+
+func join_game(lobby_id_text: String) -> bool:
+	if not SteamManager.is_steam_ready:
+		push_error("MultiplayerManager: Steam no está inicializado")
+		return false
+	var target_id: int = lobby_id_text.strip_edges().to_int()
+	if target_id <= 0:
+		push_error("MultiplayerManager: ID de lobby inválido")
+		return false
+	# Unirse es asíncrono; el resultado llega en _on_lobby_joined
+	Steam.joinLobby(target_id)
 	return true
 
-func join_game(ip: String) -> bool:
-	var peer = ENetMultiplayerPeer.new()
-	var err = peer.create_client(ip, PORT)
+func _on_lobby_joined(joined_lobby_id: int, _permissions: int, _locked: bool, response: int) -> void:
+	var owner_id: int = Steam.getLobbyOwner(joined_lobby_id)
+	# El host también recibe esta señal al crear su propio lobby: lo ignoramos
+	if owner_id == Steam.getSteamID():
+		return
+	if response != 1:  # 1 = éxito
+		push_error("MultiplayerManager: no se pudo entrar al lobby (respuesta %d)" % response)
+		_on_connection_failed()
+		return
+	lobby_id = joined_lobby_id
+	print("Entré al lobby ", lobby_id, " (host: ", owner_id, ")")
+
+	var peer := SteamMultiplayerPeer.new()
+	var err = peer.create_client(owner_id, 0)
 	if err != OK:
-		push_error("MultiplayerManager: no se pudo conectar a %s:%d" % [ip, PORT])
-		return false
+		push_error("MultiplayerManager: no se pudo crear el cliente (error %d)" % err)
+		_on_connection_failed()
+		return
+	peer.server_relay = true
 	multiplayer.set_multiplayer_peer(peer)
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
-	return true
 
 func is_multiplayer_active() -> bool:
 	return multiplayer.multiplayer_peer != null and is_network_connected

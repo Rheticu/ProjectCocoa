@@ -44,7 +44,7 @@ func _ready() -> void:
 	turn_manager.turn_started.connect(func(_team): hud.update_game_panel())
 	if is_single_player:
 		start_single_player_game()
-	print(grid_system.map_size)
+	#print(grid_system.map_size)
 
 func _fill_layer(layer: TileMapLayer) -> void:
 	for x in range(grid_system.map_size.x):

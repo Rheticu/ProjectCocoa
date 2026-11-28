@@ -11,12 +11,13 @@ config_version=5
 [application]
 
 config/name="Project_Cocoa"
-run/main_scene="uid://cvwrr75t3ual8"
+run/main_scene="uid://mscq8xb55cqc"
 config/features=PackedStringArray("4.5", "Forward Plus")
 
 [autoload]
 
 Signal_Debugger="*res://addons/SignalVisualizer/Debugger/SignalDebugger.gd"
+SteamManager="*res://core/steam_manager.gd"
 
 [display]
 
@@ -26,7 +27,7 @@ window/stretch/mode="canvas_items"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/ScriptTitleBar/plugin.cfg", "res://addons/SignalVisualizer/plugin.cfg", "res://addons/ai_context_generator/plugin.cfg")
+enabled=PackedStringArray("res://addons/ScriptTitleBar/plugin.cfg", "res://addons/SignalVisualizer/plugin.cfg", "res://addons/ai_context_generator/plugin.cfg", "res://addons/godotsteam/plugin.cfg")
 
 [input]
 
