@@ -18,6 +18,7 @@ func _ready() -> void:
 	multiplayer_manager.peer_joined.connect(_on_peer_joined)
 	multiplayer_manager.disconnected.connect(_on_disconnected)
 	multiplayer_manager.game_ready.connect(_on_game_ready)
+	multiplayer_manager.join_failed.connect(_on_join_failed)
 
 func _build_ui() -> void:
 	# Fondo semitransparente
@@ -64,13 +65,13 @@ func _build_ui() -> void:
 
 	# Campo IP
 	var ip_label = Label.new()
-	ip_label.text = "IP del host:"
+	ip_label.text = "ID del lobby (para unirse):"
 	ip_label.add_theme_font_size_override("font_size", 11)
 	vbox.add_child(ip_label)
 
 	_ip_field = LineEdit.new()
-	_ip_field.placeholder_text = "127.0.0.1"
-	_ip_field.text = "127.0.0.1"
+	_ip_field.placeholder_text = "Pega aquí el ID"
+	_ip_field.text = ""
 	_ip_field.custom_minimum_size = Vector2(0, 28)
 	vbox.add_child(_ip_field)
 
@@ -121,19 +122,20 @@ func _on_host_pressed() -> void:
 		_join_btn.disabled = false
 
 func _on_join_pressed() -> void:
+	var id_text = _ip_field.text.strip_edges()
+	if id_text.is_empty():
+		_set_status("Pega primero el ID del lobby")
+		return
 	_host_btn.disabled = true
 	_join_btn.disabled = true
-	var ip = _ip_field.text.strip_edges()
-	if ip.is_empty():
-		ip = "127.0.0.1"
-	var ok = multiplayer_manager.join_game(ip)
-	_set_status("Conectando a %s..." % ip if ok else "Error de conexión")
+	var ok = multiplayer_manager.join_game(id_text)
+	_set_status("Conectando al lobby..." if ok else "ID inválido o Steam no disponible")
 	if not ok:
 		_host_btn.disabled = false
 		_join_btn.disabled = false
 
 func _on_connected_as_host() -> void:
-	_set_status("Servidor activo — esperando jugador...")
+	_set_status("Lobby creado (ID copiado al portapapeles):\n%d\nEsperando jugador..." % multiplayer_manager.lobby_id)
 
 func _on_connected_as_client() -> void:
 	_set_status("Conectado — esperando estado del host...")
@@ -153,3 +155,8 @@ func _on_disconnected() -> void:
 func _on_game_ready() -> void:
 	visible = false
 	get_parent().start_multiplayer_game()
+
+func _on_join_failed() -> void:
+	_set_status("No se pudo entrar al lobby. Revisa el ID.")
+	_host_btn.disabled = false
+	_join_btn.disabled = false

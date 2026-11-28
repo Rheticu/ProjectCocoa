@@ -9,7 +9,6 @@ extends Node
 @onready var state_hasher = $"../StateHasher"
 
 # ── Config ────────────────────────────────────────────────────────────────────
-const PORT      := 9999
 const MAX_PEERS := 2
 
 # ── Estado ────────────────────────────────────────────────────────────────────
@@ -23,11 +22,16 @@ signal connected_as_client
 signal peer_joined
 signal disconnected
 signal game_ready
+signal join_failed
 
 
 func _ready() -> void:
 	Steam.lobby_created.connect(_on_lobby_created)
 	Steam.lobby_joined.connect(_on_lobby_joined)
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected_to_server)
+	multiplayer.connection_failed.connect(_on_connection_failed)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -57,8 +61,6 @@ func _on_lobby_created(result: int, new_lobby_id: int) -> void:
 		return
 	peer.server_relay = true
 	multiplayer.set_multiplayer_peer(peer)
-	multiplayer.peer_connected.connect(_on_peer_connected)
-	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	player_id = 1
 	game_manager.local_player_id = 1
 	is_network_connected = true
@@ -82,7 +84,7 @@ func _on_lobby_joined(joined_lobby_id: int, _permissions: int, _locked: bool, re
 	if owner_id == Steam.getSteamID():
 		return
 	if response != 1:  # 1 = éxito
-		push_error("MultiplayerManager: no se pudo entrar al lobby (respuesta %d)" % response)
+		push_warning("MultiplayerManager: no se pudo entrar al lobby (respuesta %d)" % response)
 		_on_connection_failed()
 		return
 	lobby_id = joined_lobby_id
@@ -96,9 +98,6 @@ func _on_lobby_joined(joined_lobby_id: int, _permissions: int, _locked: bool, re
 		return
 	peer.server_relay = true
 	multiplayer.set_multiplayer_peer(peer)
-	multiplayer.connected_to_server.connect(_on_connected_to_server)
-	multiplayer.connection_failed.connect(_on_connection_failed)
-	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
 func is_multiplayer_active() -> bool:
 	return multiplayer.multiplayer_peer != null and is_network_connected
@@ -108,8 +107,9 @@ func is_multiplayer_active() -> bool:
 # ══════════════════════════════════════════════════════════════════════════════
 
 func _on_peer_connected(_id: int) -> void:
-	if player_id == 1:
-		await get_tree().create_timer(0.3).timeout
+	if player_id != 1:
+		return  # solo el host arranca la partida aquí
+	await get_tree().create_timer(0.3).timeout
 	peer_joined.emit()
 
 func _on_connected_to_server() -> void:
@@ -119,13 +119,23 @@ func _on_connected_to_server() -> void:
 	connected_as_client.emit()
 
 func _on_connection_failed() -> void:
-	push_error("MultiplayerManager: falló la conexión")
-	is_network_connected = false
+	push_warning("MultiplayerManager: falló la conexión")
+	_reset_connection()
+	join_failed.emit()
 
 func _on_peer_disconnected(_id: int) -> void:
-	is_network_connected = false
 	_incoming_queue.clear()
+	_reset_connection()
 	disconnected.emit()
+
+func _reset_connection() -> void:
+	is_network_connected = false
+	if lobby_id != 0:
+		Steam.leaveLobby(lobby_id)
+		lobby_id = 0
+	if multiplayer.multiplayer_peer:
+		multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = null
 
 # ══════════════════════════════════════════════════════════════════════════════
 # SINCRONIZACIÓN DE ESTADO INICIAL (host → cliente)
