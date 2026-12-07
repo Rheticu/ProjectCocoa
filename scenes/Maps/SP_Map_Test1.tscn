@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=4 uid="uid://b4cp4q5ratiu"]
+[gd_scene load_steps=39 format=4 uid="uid://b4cp4q5ratiu"]
 
 [ext_resource type="Texture2D" uid="uid://00f5seoj7dpb" path="res://art/maps/PlainsSheet1.png" id="1_8gt52"]
 [ext_resource type="Texture2D" uid="uid://dlvuinec2gwnr" path="res://art/maps/RoadsSheet1.png" id="2_fxq2x"]
@@ -9,8 +9,13 @@
 [ext_resource type="PackedScene" uid="uid://cbst1oom7mdbi" path="res://scenes/units/Unit.tscn" id="7_qhr6g"]
 [ext_resource type="Resource" uid="uid://ck7ajhuvf0wl6" path="res://data/units/sword_data.tres" id="8_y0e8n"]
 [ext_resource type="Texture2D" uid="uid://bqcg3j1i7wp6d" path="res://art/units/Sword/Sword1_Red.png" id="9_kyvm7"]
+[ext_resource type="Resource" uid="uid://cy8bxn1s3e3lc" path="res://data/units/archer_data.tres" id="10_wynxu"]
 [ext_resource type="Texture2D" uid="uid://cpun5jg4ytt1n" path="res://art/buildings/City/City_Blue.png" id="11_8wmh3"]
+[ext_resource type="Texture2D" uid="uid://cbvpfvwp3g2i2" path="res://art/units/Archer/Archer1_Blue.png" id="11_vemfo"]
+[ext_resource type="PackedScene" uid="uid://cph1iqfjco8q" path="res://scenes/units/Shade.tscn" id="11_wynxu"]
 [ext_resource type="Texture2D" uid="uid://cvvfjdeomufqh" path="res://art/buildings/City/City_Red.png" id="12_ni6jw"]
+[ext_resource type="Resource" uid="uid://4co3aue3mle4" path="res://data/units/shade_water_data.tres" id="12_wynxu"]
+[ext_resource type="Texture2D" uid="uid://du4atbr8b7tvh" path="res://art/units/Water_Shade/water_shade_blue.png" id="13_vemfo"]
 [ext_resource type="Texture2D" uid="uid://28e70ddmvhhy" path="res://art/buildings/Barracks/Barracks_Neutral.png" id="19_f0n7x"]
 [ext_resource type="PackedScene" uid="uid://p812134ba3to" path="res://scenes/buildings/Building.tscn" id="21_al14x"]
 [ext_resource type="Resource" uid="uid://b415o307sl51" path="res://data/buildings/hq_data.tres" id="22_wmtxb"]
@@ -184,12 +189,33 @@ metadata/_edit_lock_ = true
 metadata/_edit_lock_ = true
 
 [node name="Unit" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(112, 80)
+position = Vector2(176, 272)
 team = 2
 data = ExtResource("8_y0e8n")
 
 [node name="Sprite2D" parent="Units/Unit" index="0"]
 texture = ExtResource("9_kyvm7")
+
+[node name="Unit3" parent="Units" instance=ExtResource("7_qhr6g")]
+position = Vector2(368, 272)
+data = ExtResource("10_wynxu")
+
+[node name="Sprite2D" parent="Units/Unit3" index="0"]
+texture = ExtResource("11_vemfo")
+
+[node name="Unit4" parent="Units" instance=ExtResource("7_qhr6g")]
+position = Vector2(272, 272)
+data = ExtResource("10_wynxu")
+
+[node name="Sprite2D" parent="Units/Unit4" index="0"]
+texture = ExtResource("11_vemfo")
+
+[node name="Shade" parent="Units" instance=ExtResource("11_wynxu")]
+position = Vector2(240, 272)
+data = ExtResource("12_wynxu")
+
+[node name="Sprite2D" parent="Units/Shade" index="0"]
+texture = ExtResource("13_vemfo")
 
 [node name="Buildings" type="Node2D" parent="."]
 metadata/_edit_lock_ = true
@@ -257,19 +283,11 @@ data = ExtResource("27_v2lu3")
 [node name="Sprite2D" parent="Buildings/Building4" index="0"]
 texture = ExtResource("19_f0n7x")
 
-[node name="Sprite2D2" type="Sprite2D" parent="Buildings/Building4"]
-scale = Vector2(0.08, 0.08)
-texture = ExtResource("19_f0n7x")
-
 [node name="Building5" parent="Buildings" instance=ExtResource("21_al14x")]
 position = Vector2(208, 48)
 data = ExtResource("27_v2lu3")
 
 [node name="Sprite2D" parent="Buildings/Building5" index="0"]
-texture = ExtResource("19_f0n7x")
-
-[node name="Sprite2D2" type="Sprite2D" parent="Buildings/Building5"]
-scale = Vector2(0.08, 0.08)
 texture = ExtResource("19_f0n7x")
 
 [node name="Building7" parent="Buildings" instance=ExtResource("21_al14x")]
@@ -427,13 +445,6 @@ data = ExtResource("25_bx1tm")
 [node name="Sprite2D" parent="Buildings/Building32" index="0"]
 texture = ExtResource("26_4inj3")
 
-[node name="Building33" parent="Buildings" instance=ExtResource("21_al14x")]
-position = Vector2(16, 208)
-data = ExtResource("25_bx1tm")
-
-[node name="Sprite2D" parent="Buildings/Building33" index="0"]
-texture = ExtResource("26_4inj3")
-
 [node name="Building21" parent="Buildings" instance=ExtResource("21_al14x")]
 position = Vector2(368, 176)
 data = ExtResource("25_bx1tm")
@@ -442,6 +453,9 @@ data = ExtResource("25_bx1tm")
 texture = ExtResource("26_4inj3")
 
 [editable path="Units/Unit"]
+[editable path="Units/Unit3"]
+[editable path="Units/Unit4"]
+[editable path="Units/Shade"]
 [editable path="Buildings/Building"]
 [editable path="Buildings/Building8"]
 [editable path="Buildings/Building9"]
@@ -473,5 +487,4 @@ texture = ExtResource("26_4inj3")
 [editable path="Buildings/Building34"]
 [editable path="Buildings/Building31"]
 [editable path="Buildings/Building32"]
-[editable path="Buildings/Building33"]
 [editable path="Buildings/Building21"]

@@ -120,17 +120,32 @@ func show_action_menu(unit: Unit) -> void:
 		has_volley_targets, has_overwatch, has_mark_targets, has_scorch_targets,
 		has_shield_targets, has_muddle_targets, has_boost_targets, can_load, can_unload
 	)
+	action_menu.modulate.a = 0.0  # invisible hasta colocarlo (evita un parpadeo en la posición anterior)
 	action_menu.visible = true
 	await get_tree().process_frame
 	var screen_pos = get_viewport().get_canvas_transform() * unit.global_position
-	var viewport_size = get_viewport().get_visible_rect().size
+	_place_action_menu(screen_pos, Vector2(20, 12))
+
+# Coloca el menú junto al punto de anclaje (coordenadas de pantalla) sin que se
+# salga de la vista. gap = (separación horizontal, cuánto sube respecto al ancla).
+func _place_action_menu(anchor: Vector2, gap: Vector2) -> void:
 	action_menu.reset_size()
-	if abs(viewport_size.y - screen_pos.y) < 64:
-		action_menu.position = screen_pos + Vector2(20, -action_menu.size.y)
-	elif abs(viewport_size.x - screen_pos.x) < 64:
-		action_menu.position = screen_pos + Vector2(-90, -12)
-	else:
-		action_menu.position = screen_pos + Vector2(20, -12)
+	var view_size: Vector2 = get_viewport().get_visible_rect().size
+	action_menu.position = UILayer._fit_menu_position(anchor, action_menu.size, view_size, gap)
+	action_menu.modulate.a = 1.0
+
+# Prefiere abrir a la derecha y un poco hacia arriba del ancla. Si no cabe a la
+# derecha, se abre a la izquierda; si no cabe abajo, se sube. Al final se limita
+# a la pantalla (si el menú es más grande que la vista, se alinea al borde superior).
+static func _fit_menu_position(anchor: Vector2, menu_size: Vector2, view_size: Vector2, gap: Vector2) -> Vector2:
+	var pos := Vector2(anchor.x + gap.x, anchor.y - gap.y)
+	if pos.x + menu_size.x > view_size.x:
+		pos.x = anchor.x - gap.x - menu_size.x
+	if pos.y + menu_size.y > view_size.y:
+		pos.y = anchor.y - menu_size.y
+	pos.x = maxf(0.0, minf(pos.x, view_size.x - menu_size.x))
+	pos.y = maxf(0.0, minf(pos.y, view_size.y - menu_size.y))
+	return pos
 
 func hide_action_menu() -> void:
 	action_menu.visible = false
@@ -809,10 +824,12 @@ func _on_action_menu_end_turn() -> void:
 
 func show_empty_tile_menu(grid_pos: Vector2i) -> void:
 	action_menu.show_for_empty_tile()
+	action_menu.modulate.a = 0.0
+	action_menu.visible = true
+	await get_tree().process_frame  # espera a que el menú calcule su tamaño real
 	var world_pos = grid_system.grid_to_world_center(grid_pos)
 	var screen_pos = get_viewport().get_canvas_transform() * world_pos
-	action_menu.position = screen_pos + Vector2(20, -20)
-	action_menu.visible = true
+	_place_action_menu(screen_pos, Vector2(20, 20))
 
 # ── Production Menu ─────────────────────────────────────────────
 

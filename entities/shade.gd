@@ -1,7 +1,7 @@
 class_name Shade
 extends Unit
 
-var mana: int = 0
+var mana: int = 1
 var max_mana: int = 5
 var shade_element: String = ""  # "FIRE", "WATER", "EARTH", "WOOD", "METAL"
 
