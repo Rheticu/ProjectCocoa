@@ -459,8 +459,15 @@ func _move_shades(late: bool = false) -> void:
 		var target = _get_shade_target(unit)
 		if target == Vector2i(-1, -1):
 			continue
+		var pos_before: Vector2i = unit.grid_position
 		await _move_toward(unit, target)
-		if is_instance_valid(unit) and unit.unit_type == "Drone":
+		if not is_instance_valid(unit):
+			continue
+		# Si un ambush/overwatch lo devolvió o lo dejó en MOVED, no dividas
+		if unit.state == Unit.State.MOVED or unit.grid_position == pos_before:
+			await get_tree().create_timer(0.15).timeout
+			continue
+		if unit.unit_type == "Drone":
 			await _try_divide(unit, target)
 		await get_tree().create_timer(0.15).timeout
 

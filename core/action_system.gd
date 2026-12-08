@@ -98,6 +98,10 @@ func _validate_capture(action: CaptureAction) -> bool:
 	if action.actor.unit_type not in ["Sword", "Archer", "Spear"]:
 		action_rejected.emit("Esta unidad no puede capturar")
 		return false
+	var dest: Vector2i = action.move_path.back() if not action.move_path.is_empty() else action.actor.grid_position
+	if dest != action.building.building_position:
+		action_rejected.emit("La unidad no está sobre el edificio")
+		return false
 	return true
 
 func _validate_produce(action: ProduceAction) -> bool:
@@ -261,7 +265,14 @@ func check_ambush_at(moving_unit: Unit, tile: Vector2i, previous_tile: Vector2i)
 			continue
 		if unit.is_shade() != moving_unit.is_shade():
 			continue
-		if unit.visible:
+		# Visibilidad REAL del equipo que se mueve, según la capa del ambush.
+		# No usar unit.visible: ese campo depende de la cámara del jugador local.
+		var seen: bool
+		if moving_unit.is_shade():
+			seen = fog_system.is_shade_visible(tile, moving_unit.team)
+		else:
+			seen = fog_system.is_visible(tile, moving_unit.team)
+		if seen:
 			continue
 		unit.visible = true
 		unit.update_visual()
@@ -301,12 +312,16 @@ func _validate_divide(action: DivideAction) -> bool:
 	return true
 
 func _execute_divide(action: DivideAction) -> void:
+	var drone = action.actor as Drone
+	if drone == null or drone.state == Unit.State.MOVED:
+		return
+	if game_manager.get_unit_at(action.target_pos, true) != null:
+		return
 	if not action.move_path.is_empty():
 		var destination = action.move_path.back()
 		if action.actor.grid_position != destination:
 			var move = MoveAction.new(action.actor, action.move_path)
 			await _execute_move(move)
-	var drone = action.actor as Drone
 	var new_hp = int(drone.health * 0.4)
 	drone.health = new_hp
 	drone.state = Unit.State.MOVED

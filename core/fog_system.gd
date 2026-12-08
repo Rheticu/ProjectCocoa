@@ -28,7 +28,12 @@ func initialize(fog_layer: TileMapLayer, shade_fog_layer: TileMapLayer, shade_ov
 	_shade_overlay.visible = false
 
 func recalculate(viewing_team: int) -> void:
+	# Punto de confirmación: aquí se valida si cada captura en curso sigue vigente
+	# y se refrescan las etiquetas (también con la niebla desactivada).
+	for building in game_manager.all_buildings:
+		building.validate_capture()
 	if not enabled:
+		_update_capture_labels(viewing_team)
 		return
 	if not _fog_layer:
 		return
@@ -73,6 +78,7 @@ func recalculate(viewing_team: int) -> void:
 		_shade_visible_tiles[team] = shade_tiles
 	# Solo aplicar visualmente para el equipo local
 	_apply_fog(viewing_team)
+	_update_capture_labels(viewing_team)
 	_update_unit_visibility(viewing_team)
 
 func _apply_fog(viewing_team: int) -> void:
@@ -93,15 +99,6 @@ func _apply_fog(viewing_team: int) -> void:
 		var pos = building.building_position
 		var tile_visible = _visible_tiles.get(viewing_team, {}).has(pos)  # ← nombre diferente
 
-		# Manejar label de captura (solo si es visible)
-		if building.has_node("CaptureLabel"):
-			var label = building.get_node("CaptureLabel")
-			if tile_visible and building.capture_points < building.max_capture_points:
-				label.text = str(building.capture_points)
-				label.visible = true
-			else:
-				label.visible = false
-
 		# HQ siempre visible (si es HQ)
 		if building.building_type == "HQ":
 			building.show_as_team(building.team)
@@ -117,6 +114,20 @@ func _apply_fog(viewing_team: int) -> void:
 				building.show_as_team(0)
 			else:
 				building.show_as_team(known_team)
+
+# Etiqueta de puntos de captura: solo si el edificio tiene una captura en curso y
+# la casilla es visible para el equipo que mira (o la niebla está desactivada).
+func _update_capture_labels(viewing_team: int) -> void:
+	for building in game_manager.all_buildings:
+		if not building.has_node("CaptureLabel"):
+			continue
+		var label: Label = building.get_node("CaptureLabel")
+		var tile_visible: bool = (not enabled) or _visible_tiles.get(viewing_team, {}).has(building.building_position)
+		if tile_visible and building.capture_points < building.max_capture_points:
+			label.text = str(building.capture_points)
+			label.visible = true
+		else:
+			label.visible = false
 
 func _update_unit_visibility(viewing_team: int) -> void:
 	var shade_view = game_manager.shade_view_enabled

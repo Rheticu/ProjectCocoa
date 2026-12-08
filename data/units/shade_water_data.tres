@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1_oalxa")
 unit_type = "Shade"
+movement_range = 4
 vision_range = 3
 attack = 50
 ability_range = 4

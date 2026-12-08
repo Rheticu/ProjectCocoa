@@ -32,8 +32,6 @@ func capture(amount: int, capturing_team: int, unit: Unit) -> void:
 		capturing_unit = unit
 		if not unit.tree_exiting.is_connected(_on_capturing_unit_died):
 			unit.tree_exiting.connect(_on_capturing_unit_died)
-		if not unit.moved.is_connected(_on_capturing_unit_moved):
-			unit.moved.connect(_on_capturing_unit_moved)
 	
 	capture_points -= amount
 	if capture_points <= 0:
@@ -50,21 +48,31 @@ func _clear_capturing_unit() -> void:
 		if is_instance_valid(capturing_unit):
 			if capturing_unit.tree_exiting.is_connected(_on_capturing_unit_died):
 				capturing_unit.tree_exiting.disconnect(_on_capturing_unit_died)
-			if capturing_unit.moved.is_connected(_on_capturing_unit_moved):
-				capturing_unit.moved.disconnect(_on_capturing_unit_moved)
 		capturing_unit = null
 
 func _on_capturing_unit_died() -> void:
 	reset_capture()
 	_clear_capturing_unit()
 
-func _on_capturing_unit_moved(new_pos: Vector2i) -> void:
-	if new_pos != building_position:
+# Comprueba que el capturador siga cumpliendo las condiciones (vivo, fuera de un
+# transporte y sobre el edificio). Se llama al CONFIRMAR acciones (desde
+# FogSystem.recalculate), nunca durante la vista previa de un movimiento: esa vista
+# previa se puede cancelar y no debe hacer perder el progreso de captura.
+func validate_capture() -> void:
+	var still_valid: bool = capturing_unit != null \
+		and not capturing_unit.is_queued_for_deletion() \
+		and not capturing_unit.is_loaded \
+		and capturing_unit.grid_position == building_position
+	if still_valid:
+		return
+	if capturing_unit != null or capture_points < max_capture_points:
 		reset_capture()
 		_clear_capturing_unit()
 
 func reset_capture() -> void:
 	capture_points = max_capture_points
+	if has_node("CaptureLabel"):
+		$CaptureLabel.visible = false  # sin progreso no hay etiqueta (sin esperar al siguiente recálculo)
 	update_visual()
 
 func update_visual() -> void:

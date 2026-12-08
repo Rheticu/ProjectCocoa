@@ -837,11 +837,13 @@ func show_production_menu(building: Building) -> void:
 	var funds = game_manager.get_funds(building.team)
 	var shade_count = 0
 	var shades_pos: Array
+
 	for unit in game_manager.all_units:
-		if unit is Shade and not (unit is Drone):
+		if unit is Shade:
 			shades_pos.append(unit.grid_position)
-			if unit.team == building.team:
+			if not (unit is Drone) and unit.team == building.team:
 				shade_count += 1
+
 	_current_building = building
 	if building.building_type == "HQ" and building.building_position in shades_pos:
 		return
