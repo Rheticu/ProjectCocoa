@@ -3,17 +3,18 @@ extends Node
 
 # Tablas constantes: antes se reconstruían en cada cálculo de daño
 const TYPE_MULTIPLIERS: Dictionary = {
-		"Sword:Sword":1.0,"Sword:Archer":1,"Sword:Spear":0.6,"Sword:Cannon":2.0,"Sword:Junker":0.2, "Sword:Transport":1,
-		"Archer:Sword":1,"Archer:Archer":1.0,"Archer:Spear":1.8,"Archer:Cannon":1.0,"Archer:Junker":0.5, "Archer:Transport":1,
-		"Spear:Sword":1.8,"Spear:Archer":1.5,"Spear:Spear":1.0,"Spear:Cannon":1.2,"Spear:Junker":0.5, "Spear:Transport":1,
-		"Cannon:Sword":1,"Cannon:Archer":1,"Cannon:Spear":1,"Cannon:Cannon":1,"Cannon:Junker":1, "Cannon:Transport":1,
-		"Junker:Sword":1.0,"Junker:Archer":1.0,"Junker:Spear":1.0,"Junker:Cannon":1.0,"Junker:Junker":1.0, "Junker:Transport":1,
+		"Sword:Sword":1.0,"Sword:Archer":1,"Sword:Spear":0.6,"Sword:Cannon":2.0,"Sword:Junker":0.2, "Sword:Transport":1,"Sword:Dragon":1.0,
+		"Archer:Sword":1,"Archer:Archer":1.0,"Archer:Spear":1.8,"Archer:Cannon":1.0,"Archer:Junker":0.5, "Archer:Transport":1,"Archer:Dragon":1.0,
+		"Spear:Sword":1.8,"Spear:Archer":1.5,"Spear:Spear":1.0,"Spear:Cannon":1.2,"Spear:Junker":0.5, "Spear:Transport":1,"Spear:Dragon":1.0,
+		"Cannon:Sword":1,"Cannon:Archer":1,"Cannon:Spear":1,"Cannon:Cannon":1,"Cannon:Junker":1, "Cannon:Transport":1,"Cannon:Dragon":1.0,
+		"Junker:Sword":1.0,"Junker:Archer":1.0,"Junker:Spear":1.0,"Junker:Cannon":1.0,"Junker:Junker":1.0, "Junker:Transport":1,"Junker:Dragon":1.0,
 		"Shade_FIRE:Shade_FIRE":1.0,"Shade_FIRE:Shade_WATER":0.66,"Shade_FIRE:Shade_EARTH":1.0,"Shade_FIRE:Shade_WOOD":1.0,"Shade_FIRE:Shade_METAL":1.5, "Shade_FIRE:Drone":2.5,
 		"Shade_WATER:Shade_FIRE":1.5,"Shade_WATER:Shade_WATER":1.0,"Shade_WATER:Shade_EARTH":0.66,"Shade_WATER:Shade_WOOD":1.0,"Shade_WATER:Shade_METAL":1.0, "Shade_WATER:Drone":2.5,
 		"Shade_EARTH:Shade_FIRE":0.66,"Shade_EARTH:Shade_WATER":1.5,"Shade_EARTH:Shade_EARTH":1.0,"Shade_EARTH:Shade_WOOD":1.0,"Shade_EARTH:Shade_METAL":1.0, "Shade_EARTH:Drone":2.5,
 		"Shade_WOOD:Shade_FIRE":1.0,"Shade_WOOD:Shade_WATER":1.0,"Shade_WOOD:Shade_EARTH":1.5,"Shade_WOOD:Shade_WOOD":1.0,"Shade_WOOD:Shade_METAL":0.66, "Shade_WOOD:Drone":2.5,
 		"Shade_METAL:Shade_FIRE":0.66,"Shade_METAL:Shade_WATER":1.0,"Shade_METAL:Shade_EARTH":1.0,"Shade_METAL:Shade_WOOD":1.5,"Shade_METAL:Shade_METAL":1.0, "Shade_METAL:Drone":2.5,
 		"Drone:Drone":1.0, "Drone:Shade_FIRE":1.0,"Drone:Shade_WATER":1.0,"Drone:Shade_EARTH":1.0,"Drone:Shade_WOOD":1.0,"Drone:Shade_METAL":1.0,
+		"Dragon:Sword":1.0,"Dragon:Archer":1.0,"Dragon:Spear":1.0,"Dragon:Cannon":1.0,"Dragon:Junker":1.0,"Dragon:Transport":1.0,"Dragon:Dragon":1.0,
 }
 
 const DEFENSE_BONUSES: Dictionary = {
@@ -195,7 +196,7 @@ func calculate_damage(attacker: Unit, target: Unit) -> int:
 	var terrain_bonus = _get_defense_bonus(terrain)
 	if target.is_shade():
 		terrain_bonus = 0
-	var base = multiplier * attacker.attack * attacker.health / 100.0
+	var base = multiplier * attacker.attack * (1.0 + attacker.summon_attack_bonus) * attacker.health / 100.0
 	var final = int(max(0.0, base * attack_mod - target.get_total_defense(terrain_bonus)))
 	return final
 
@@ -273,5 +274,5 @@ func calculate_damage_with_hp(attacker: Unit, target: Unit, attacker_hp: int) ->
 	var terrain_bonus = _get_defense_bonus(terrain)
 	if target.is_shade():
 		terrain_bonus = 0
-	var base = multiplier * attacker.attack * attacker_hp / 100.0
+	var base = multiplier * attacker.attack * (1.0 + attacker.summon_attack_bonus) * attacker_hp / 100.0
 	return int(max(0.0, base * attack_mod - target.get_total_defense(terrain_bonus)))

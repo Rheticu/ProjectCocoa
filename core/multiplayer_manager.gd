@@ -295,11 +295,18 @@ func _deserialize_action(d: Dictionary) -> BaseAction:
 
 		BaseAction.Type.ABILITY:
 			var actor  = game_manager.get_unit_by_id(d["actor_id"])
-			var target = game_manager.get_unit_by_id(d["target_id"])
-			if not actor or not target: return null
+			if not actor: return null
 			var shade = actor as Shade
 			if not shade: return null
-			return AbilityAction.new(shade, d["ability"], target, _unpack_path(d))
+			var target: Unit = null
+			var tid = d.get("target_id", -1)
+			if tid != -1:
+				target = game_manager.get_unit_by_id(tid)
+				if not target: return null
+			var ability_action = AbilityAction.new(shade, d["ability"], target, _unpack_path(d))
+			ability_action.target_pos = Vector2i(d.get("target_pos_x", -1), d.get("target_pos_y", -1))
+			ability_action.new_unit_id = d.get("new_unit_id", -1)
+			return ability_action
 
 		BaseAction.Type.CAPTURE:
 			var actor    = game_manager.get_unit_by_id(d["actor_id"])

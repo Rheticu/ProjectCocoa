@@ -10,6 +10,7 @@ signal end_turn_pressed()
 signal load_pressed()
 signal unload_pressed()
 
+
 @onready var move_btn = $Move
 @onready var attack_btn = $Attack
 @onready var cancel_btn = $Cancel
@@ -28,6 +29,8 @@ signal unload_pressed()
 @onready var shield2_btn = $Shield2
 @onready var muddle2_btn = $Muddle2
 @onready var boost2_btn = $Boost2
+@onready var summon1_btn = $Summon1
+@onready var summon2_btn = $Summon2
 @onready var divide_btn = $Divide
 @onready var options_btn = $Options
 @onready var end_turn_btn = $EndTurn
@@ -55,6 +58,8 @@ func _ready() -> void:
 	muddle2_btn.pressed.connect(func(): ability_pressed.emit("MUDDLE2"))
 	boost2_btn.pressed.connect(func(): ability_pressed.emit("BOOST2"))
 	divide_btn.pressed.connect(func(): ability_pressed.emit("DIVIDE"))
+	summon1_btn.pressed.connect(func(): ability_pressed.emit("SUMMON1"))
+	summon2_btn.pressed.connect(func(): ability_pressed.emit("SUMMON2"))
 	end_turn_btn.pressed.connect(func(): end_turn_pressed.emit())
 	load_btn.pressed.connect(func(): load_pressed.emit())
 	unload_btn.pressed.connect(func(): unload_pressed.emit())
@@ -96,6 +101,8 @@ func show_for_unit(
 	divide_btn.visible = unit is Drone and unit.health >= 40
 	options_btn.visible = false
 	end_turn_btn.visible = false
+	summon1_btn.visible = false
+	summon2_btn.visible = false
 	load_btn.visible = can_load
 	unload_btn.visible = can_unload
 
@@ -128,8 +135,8 @@ func show_for_unit(
 				muddle_btn.visible = has_muddle_targets and shade.mana >= 2
 				muddle2_btn.visible = has_muddle_targets and shade.mana >= 3
 			"WOOD":
-				boost_btn.visible = has_boost_targets and shade.mana >= 2
-				boost2_btn.visible = has_boost_targets and shade.mana >= 3
+				summon1_btn.visible = shade.mana >= 2
+				summon2_btn.visible = shade.mana >= 3
 
 	# Captura
 	if building != null and building.team != unit.team:
@@ -153,6 +160,8 @@ func show_for_empty_tile() -> void:
 	shield2_btn.visible = false
 	muddle2_btn.visible = false
 	boost2_btn.visible = false
+	summon1_btn.visible = false
+	summon2_btn.visible = false
 	divide_btn.visible = false
 	move_btn.visible = false
 	options_btn.visible = true

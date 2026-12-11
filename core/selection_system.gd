@@ -178,3 +178,13 @@ func get_valid_unload_tiles(transport: TransportUnit) -> Array[Vector2i]:
 		if cost < 99:
 			tiles.append(pos)
 	return tiles
+
+func get_valid_summon_tiles(shade: Shade) -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	for pos in grid_system.get_tiles_in_range(shade.grid_position, shade.ability_range, true):
+		if not grid_system.is_in_bounds(pos):
+			continue
+		if game_manager.get_unit_at(pos, false) != null:
+			continue
+		tiles.append(pos)
+	return tiles

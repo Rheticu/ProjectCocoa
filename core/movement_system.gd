@@ -11,9 +11,11 @@ const MOVE_COSTS: Dictionary = {
 		"Cannon": {"PLAINS":2,"MOUNTAIN":99,"ROAD":1,"WALL":99,"RIVER":99,"FOREST":3,"OCEAN":99,"BUILDING":1},
 		"Transport":  {"PLAINS":1,"MOUNTAIN":3,"ROAD":1,"WALL":99,"RIVER":2,"FOREST":2,"OCEAN":99,"BUILDING":1},
 		"Junker": {"PLAINS":99,"MOUNTAIN":99,"ROAD":99,"WALL":99,"RIVER":99,"FOREST":99,"OCEAN":1,"BUILDING":99},
+		"Dragon": {"PLAINS":1,"MOUNTAIN":3,"ROAD":1,"WALL":99,"RIVER":2,"FOREST":2,"OCEAN":99,"BUILDING":1},
 }
 
 @onready var grid_system = $"../GridSystem"
+@onready var fog_system = $"../FogSystem"
 @onready var game_manager = $"../GameManager"
 
 func get_reachable_cells(unit: Unit) -> Array[Vector2i]:
@@ -90,9 +92,22 @@ func _reconstruct_path(node) -> Array[Vector2i]:
 		current = current.parent
 	return path
 
+# ¿Puede el equipo 'team' ver a 'unit'? Regla de JUEGO: no depende de la cámara del
+# jugador local ni del botón de capa Shade (unit.visible solo dice qué se DIBUJA).
+# Antes se usaba unit.visible, y por eso lo que la IA "sabía" cambiaba según la capa
+# que tuvieras puesta (p. ej., sus Shades atravesaban tus Shades en capa normal).
+func _team_can_see(unit: Unit, team: int) -> bool:
+	if unit.is_loaded:
+		return false
+	if unit.team == team:
+		return true
+	if unit.is_shade():
+		return fog_system.is_shade_visible(unit.grid_position, team)
+	return fog_system.is_visible(unit.grid_position, team)
+
 func _is_visibly_blocked(pos: Vector2i, mover: Unit, is_final_tile: bool = false) -> bool:
 	for unit in game_manager.all_units:
-		if unit.grid_position == pos and unit != mover and unit.visible:
+		if unit.grid_position == pos and unit != mover and _team_can_see(unit, mover.team):
 			if unit.is_shade() != mover.is_shade():
 				continue
 			if unit.team != mover.team:
@@ -106,7 +121,7 @@ func _is_visibly_blocked(pos: Vector2i, mover: Unit, is_final_tile: bool = false
 
 func is_position_free(pos: Vector2i, mover: Unit, final_tile: bool = true) -> bool:
 	for unit in game_manager.all_units:
-		if unit == mover or not unit.visible:
+		if unit == mover or not _team_can_see(unit, mover.team):
 			continue
 		if unit.grid_position == pos and unit.is_shade() == mover.is_shade():
 			if unit.team == mover.team:

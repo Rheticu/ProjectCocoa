@@ -11,6 +11,8 @@ var _visible_tiles: Dictionary = {}
 var _shade_visible_tiles: Dictionary = {}
 var _last_known_building_team: Dictionary = {}  # building_position -> team
 
+var debug_reveal_all: bool = false
+
 var enabled: bool = true:
 	set(value):
 		enabled = value
@@ -85,16 +87,17 @@ func _apply_fog(viewing_team: int) -> void:
 	for x in range(grid_system.map_size.x):
 		for y in range(grid_system.map_size.y):
 			var pos = Vector2i(x, y)
-			if _visible_tiles.get(viewing_team, {}).has(pos):
+			if debug_reveal_all or _visible_tiles.get(viewing_team, {}).has(pos):
 				_fog_layer.erase_cell(pos)
 			else:
 				_fog_layer.set_cell(pos, 0, Vector2i(0, 0))
 			if _shade_fog_layer:
-				if _shade_visible_tiles.get(viewing_team, {}).has(pos):
+				if debug_reveal_all or _shade_visible_tiles.get(viewing_team, {}).has(pos):
 					_shade_fog_layer.erase_cell(pos)
 				else:
 					_shade_fog_layer.set_cell(pos, 0, Vector2i(0, 0))
-	
+
+
 	for building in game_manager.all_buildings:
 		var pos = building.building_position
 		var tile_visible = _visible_tiles.get(viewing_team, {}).has(pos)  # ← nombre diferente
@@ -130,8 +133,13 @@ func _update_capture_labels(viewing_team: int) -> void:
 			label.visible = false
 
 func _update_unit_visibility(viewing_team: int) -> void:
+	if debug_reveal_all:
+		for unit in game_manager.all_units:
+			unit.visible = not unit.is_loaded
+		return
 	var shade_view = game_manager.shade_view_enabled
 	for unit in game_manager.all_units:
+		# ... el resto igual que ahora
 		if unit.is_loaded:
 			unit.visible = false
 			continue

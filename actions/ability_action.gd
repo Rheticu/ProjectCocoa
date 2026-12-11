@@ -3,6 +3,8 @@ extends BaseAction
 
 var ability: String = ""
 var target: Unit
+var target_pos: Vector2i = Vector2i(-1, -1)
+var new_unit_id: int = -1
 var move_path: Array[Vector2i] = []
 var is_wrapped: bool = false
 
@@ -26,7 +28,10 @@ func to_dict() -> Dictionary:
 		"type": "ABILITY",
 		"actor_id": actor.unit_id,
 		"ability": ability,
-		"target_id": target.unit_id,
+		"target_id": target.unit_id if target != null else -1,
+		"target_pos_x": target_pos.x,
+		"target_pos_y": target_pos.y,
+		"new_unit_id": new_unit_id,
 		"path_x": path_x,
 		"path_y": path_y,
 		"is_wrapped": is_wrapped,

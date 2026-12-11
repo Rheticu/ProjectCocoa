@@ -42,6 +42,7 @@ var aura_boosted: bool = false
 var aura_shielded: bool = false
 var _hp_preview_tween: Tween = null
 var is_loaded: bool = false
+var summon_attack_bonus: float = 0.0
 
 signal moved(new_position: Vector2i)
 

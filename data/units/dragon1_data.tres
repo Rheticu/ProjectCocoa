@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=3 format=3 uid="uid://bnba0kevdcm6i"]
+
+[ext_resource type="Script" uid="uid://vguawhqk205m" path="res://entities/unit_data.gd" id="1_ayw70"]
+[ext_resource type="Texture2D" uid="uid://d27pq47qbcest" path="res://art/units/Dragon/dragon2.png" id="2_ufyaw"]
+
+[resource]
+script = ExtResource("1_ayw70")
+unit_type = "Dragon"
+sprite_team1 = ExtResource("2_ufyaw")
+sprite_team2 = ExtResource("2_ufyaw")
+metadata/_custom_type_script = "uid://vguawhqk205m"

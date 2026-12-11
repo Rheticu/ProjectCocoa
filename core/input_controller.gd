@@ -15,10 +15,11 @@ enum Mode {
 	ACTION_MENU,
 	TARGETING,
 	SHADE_ABILITY,
+	SUMMON_TARGETING,
 	INSPECTING_A,
 	INSPECTING_B,
 	UNLOAD,
-}	
+}
 
 var mode: Mode = Mode.IDLE
 var _pending_ability: String = ""
@@ -225,6 +226,20 @@ func _handle_left_click() -> void:
 				mode = Mode.IDLE
 				selection_system.deselect()
 
+		Mode.SUMMON_TARGETING:
+			var shade = selection_system.selected_unit as Shade
+			if shade:
+				var valid_tiles = selection_system.get_valid_summon_tiles(shade)
+				if grid_pos in valid_tiles:
+					var action := AbilityAction.new(shade, _pending_ability, null)
+					action.target_pos = grid_pos
+					_pending_ability = ""
+					action_system.queue_action(action)
+					ui_layer.clear_summon_highlight()
+					mode = Mode.IDLE
+					selection_system.deselect()
+			return
+
 		Mode.UNLOAD:
 			var transport = selection_system.selected_unit as TransportUnit
 			if transport:
@@ -274,6 +289,14 @@ func _handle_right_click() -> void:
 			ui_layer._clear_target_highlights()
 			ui_layer.hide_ability_range()
 			_pending_ability = ""
+			mode = Mode.ACTION_MENU
+			if not game_manager.shade_view_enabled:
+				game_manager.toggle_shade_view()
+			ui_layer.show_action_menu(selection_system.selected_unit)
+
+		Mode.SUMMON_TARGETING:
+			_pending_ability = ""
+			ui_layer.clear_summon_highlight()
 			mode = Mode.ACTION_MENU
 			if not game_manager.shade_view_enabled:
 				game_manager.toggle_shade_view()
@@ -331,6 +354,13 @@ func on_ability_pressed(ability: String) -> void:
 			if drone:
 				ui_layer.show_divide_options(drone)
 			mode = Mode.TARGETING
+			return
+
+		"SUMMON1", "SUMMON2":
+			var shade = selection_system.selected_unit as Shade
+			if shade:
+				ui_layer.show_summon_highlight(selection_system.get_valid_summon_tiles(shade))
+			mode = Mode.SUMMON_TARGETING
 			return
 
 		_:

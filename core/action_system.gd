@@ -86,6 +86,8 @@ func _validate_ability(action: AbilityAction) -> bool:
 	if not shade:
 		action_rejected.emit("No es un Shade")
 		return false
+	if action.ability in ["SUMMON1", "SUMMON2"]:
+		return _validate_summon(action)
 	if not combat_system.can_use_ability(shade, action.target):
 		action_rejected.emit("No puede usar habilidad")
 		return false
@@ -160,6 +162,9 @@ func _execute_ability(action: AbilityAction) -> void:
 		if action.actor.grid_position != destination:
 			var move = MoveAction.new(action.actor, action.move_path)
 			await _execute_move(move)
+	if action.ability in ["SUMMON1", "SUMMON2"]:
+		_execute_summon(action)
+		return
 	var shade = action.actor as Shade
 	combat_system.execute_ability(shade, action.ability, action.target, game_manager.current_element)
 
@@ -427,3 +432,60 @@ func _check_overwatch_after_unload(unit: Unit, tile: Vector2i) -> bool:
 			game_manager.clear_overwatch(cannon)
 			return true
 	return false
+
+func _validate_summon(action: AbilityAction) -> bool:
+	var shade = action.actor as Shade
+	var cost := 2 if action.ability == "SUMMON1" else 3
+	if shade.mana < cost:
+		action_rejected.emit("Maná insuficiente")
+		return false
+	if shade.state == Unit.State.MOVED:
+		action_rejected.emit("Unidad ya actuó")
+		return false
+	var pos: Vector2i = action.target_pos
+	if not grid_system.is_in_bounds(pos):
+		action_rejected.emit("Casilla fuera del mapa")
+		return false
+	var origin: Vector2i = shade.grid_position
+	if not action.move_path.is_empty():
+		origin = action.move_path.back()
+	var dist = grid_system.manhattan_distance(origin, pos, true)
+	if dist > shade.ability_range:
+		action_rejected.emit("Casilla fuera de rango")
+		return false
+	if game_manager.get_unit_at(pos, false) != null:
+		action_rejected.emit("Casilla ocupada")
+		return false
+	return true
+
+func _execute_summon(action: AbilityAction) -> void:
+	var shade = action.actor as Shade
+	if shade == null or shade.state == Unit.State.MOVED:
+		return
+	var cost := 2 if action.ability == "SUMMON1" else 3
+	if shade.mana < cost:
+		return
+	shade.mana -= cost
+	var data_path := "res://data/units/dragon1_data.tres" if action.ability == "SUMMON1" else "res://data/units/dragon2_data.tres"
+	var unit_data: UnitData = load(data_path)
+	if not unit_data:
+		push_error("Summon: no se pudo cargar " + data_path)
+		return
+	if not _executing_remote:
+		action.new_unit_id = randi_range(1, 999999)
+		while game_manager.get_unit_by_id(action.new_unit_id) != null:
+			action.new_unit_id = randi_range(1, 999999)
+	var unit_scene = load("res://scenes/units/Unit.tscn")
+	var dragon = unit_scene.instantiate()
+	dragon.data = unit_data
+	dragon.team = shade.team
+	dragon.unit_id = action.new_unit_id
+	dragon.grid_position = action.target_pos
+	dragon.state = Unit.State.MOVED
+	if game_manager.current_element == GameManager.Element.WOOD:
+		dragon.summon_attack_bonus = 0.15
+	game_manager.current_map.get_node("Units").add_child(dragon)
+	game_manager.register_unit(dragon)
+	shade.state = Unit.State.MOVED
+	shade.update_visual()
+	dragon.update_visual()

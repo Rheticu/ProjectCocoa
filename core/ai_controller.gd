@@ -25,7 +25,7 @@ const SPECIAL_BY_TYPE: Dictionary = {"Sword": "THRUST", "Spear": "BASH", "Archer
 const SPECIAL_FACTORS: Dictionary = {"THRUST": 0.8, "BASH": 0.7, "VOLLEY": 0.6}
 const SPECIAL_MIN_MATCHUP: float = -0.5
 const MIN_SPECIAL_SCORE: float = 150.0
-const AI_GROUND_TYPES: Array[String] = ["Sword", "Archer", "Spear", "Cannon"]
+const AI_GROUND_TYPES: Array[String] = ["Sword", "Archer", "Spear", "Cannon", "Dragon"]
 const MAX_AI_DRONES: int = 6
 const DIVIDE_MIN_HP: int = 80
 
@@ -227,6 +227,8 @@ func _move_units() -> void:
 		if game_manager.is_game_over:
 			return
 		if not is_instance_valid(unit):
+			continue
+		if unit.state == Unit.State.MOVED:
 			continue
 		if unit.unit_type == "Cannon":
 			await _play_cannon(unit, squatter)
@@ -549,7 +551,7 @@ func _try_ability(unit: Unit) -> bool:
 		"FIRE":
 			return await _try_scorch(shade)
 		"WOOD":
-			return await _try_buff(shade, "BOOST")
+			return await _try_summon(shade)
 		"METAL":
 			return await _try_buff(shade, "SHIELD")
 		"EARTH":
@@ -991,3 +993,31 @@ func _try_divide(unit: Unit, target: Vector2i) -> void:
 	print("  Drone %s: DIVIDE desde %s hacia %s (HP %d -> 2 x %d)" % [drone.unit_id, drone.grid_position, best_tile, hp_before, int(hp_before * 0.4)])
 	await action_system.execute_remote(action)
 	await get_tree().create_timer(0.3).timeout
+
+func _try_summon(shade: Shade) -> bool:
+	if shade.mana < 2:
+		return false
+	var ability := "SUMMON2" if shade.mana >= 3 else "SUMMON1"
+	var target = _get_shade_target(shade)
+	if target == Vector2i(-1, -1):
+		return false
+	var best_pos := Vector2i(-1, -1)
+	var best_dist := 999999
+	for pos in grid_system.get_tiles_in_range(shade.grid_position, shade.ability_range, true):
+		if not grid_system.is_in_bounds(pos):
+			continue
+		if game_manager.get_unit_at(pos, false) != null:
+			continue
+		var d = grid_system.manhattan_distance(pos, target, true)
+		if d < best_dist:
+			best_dist = d
+			best_pos = pos
+	if best_pos == Vector2i(-1, -1):
+		return false
+	var action := AbilityAction.new(shade, ability, null)
+	action.target_pos = best_pos
+	action.new_unit_id = _new_unit_id()
+	print("  Shade WOOD %s: %s en %s (mana %d)" % [shade.unit_id, ability, best_pos, shade.mana])
+	await action_system.execute_remote(action)
+	await get_tree().create_timer(0.3).timeout
+	return true

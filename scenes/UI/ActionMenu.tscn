@@ -90,6 +90,22 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_br2v5")
 theme_override_styles/hover = SubResource("StyleBoxFlat_4eb4q")
 text = "Scorch"
 
+[node name="Summon1" type="Button" parent="."]
+layout_mode = 2
+theme_override_colors/font_hover_color = Color(0.972549, 0.06666667, 0, 0.84313726)
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_br2v5")
+theme_override_styles/hover = SubResource("StyleBoxFlat_4eb4q")
+text = "Summon"
+
+[node name="Summon2" type="Button" parent="."]
+layout_mode = 2
+theme_override_colors/font_hover_color = Color(0.972549, 0.06666667, 0, 0.84313726)
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_br2v5")
+theme_override_styles/hover = SubResource("StyleBoxFlat_4eb4q")
+text = "Summon2"
+
 [node name="Mark" type="Button" parent="."]
 layout_mode = 2
 theme_override_colors/font_hover_color = Color(0.972549, 0.06666667, 0, 0.84313726)
