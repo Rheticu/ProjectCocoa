@@ -551,7 +551,9 @@ func _try_ability(unit: Unit) -> bool:
 		"FIRE":
 			return await _try_scorch(shade)
 		"WOOD":
-			return await _try_summon(shade)
+			if await _try_summon(shade):
+				return true
+			return await _try_buff(shade, "BOOST")
 		"METAL":
 			return await _try_buff(shade, "SHIELD")
 		"EARTH":

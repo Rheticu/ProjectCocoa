@@ -135,6 +135,8 @@ func show_for_unit(
 				muddle_btn.visible = has_muddle_targets and shade.mana >= 2
 				muddle2_btn.visible = has_muddle_targets and shade.mana >= 3
 			"WOOD":
+				boost_btn.visible = has_boost_targets and shade.mana >= 2
+				boost2_btn.visible = has_boost_targets and shade.mana >= 3
 				summon1_btn.visible = shade.mana >= 2
 				summon2_btn.visible = shade.mana >= 3
 

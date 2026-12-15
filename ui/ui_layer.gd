@@ -185,10 +185,17 @@ func show_ability_range(shade: Shade, is_hostile: bool) -> void:
 	_current_ability_shade = shade
 	_current_ability_is_hostile = is_hostile
 	attack_range_overlay.clear()
-	var tiles = grid_system.get_tiles_in_range(shade.grid_position, shade.ability_range, false)
-	var source_id = 0 if is_hostile else 2
-	for pos in tiles:
-		attack_range_overlay.set_cell(pos, source_id, Vector2i(0, 0))
+	if input_controller._pending_ability in ["SUMMON1", "SUMMON2"]:
+		var tiles = selection_system.get_valid_summon_tiles(shade)
+		_summon_tiles = tiles
+		_divide_hover_tile = Vector2i(-999, -999)
+		for pos in tiles:
+			attack_range_overlay.set_cell(pos, 2, Vector2i(0, 0))
+	else:
+		var tiles = grid_system.get_tiles_in_range(shade.grid_position, shade.ability_range, false)
+		var source_id = 0 if is_hostile else 2
+		for pos in tiles:
+			attack_range_overlay.set_cell(pos, source_id, Vector2i(0, 0))
 
 func hide_ability_range() -> void:
 	attack_range_overlay.clear()
@@ -265,7 +272,6 @@ func _on_unit_deselected() -> void:
 	_cursor_path.clear()
 	_is_tracing = false
 	hud.hide_unit_info()
-	clear_summon_highlight()
 
 func _draw_attack_range(unit: Unit, immediate_only: bool = false) -> void:
 	attack_range_overlay.clear()
@@ -495,7 +501,6 @@ func _on_action_executed(action: BaseAction) -> void:
 			input_controller.mode = InputController.Mode.IDLE
 		BaseAction.Type.ABILITY:
 			_clear_target_highlights()
-			clear_summon_highlight()
 
 func _on_overwatch_triggered(_attacker: Unit, target: Unit, _tile: Vector2i, _previous_tile: Vector2i) -> void:
 	_overwatch_activated = true
@@ -615,10 +620,18 @@ func _process(_delta: float) -> void:
 						hide_damage_preview()
 
 		if input_controller.mode == InputController.Mode.SHADE_ABILITY:
-			var is_hostile = input_controller._pending_ability in ["MARK", "SCORCH", "MUDDLE", "MARK2", "SCORCH2", "MUDDLE2"]
 			var ability = input_controller._pending_ability
 			var attacker = selection_system.selected_unit
-			if ability == "SCORCH2":
+			var is_hostile = ability in ["MARK", "SCORCH", "MUDDLE", "MARK2", "SCORCH2", "MUDDLE2"]
+			if ability in ["SUMMON1", "SUMMON2"]:
+				if grid_pos != _divide_hover_tile:
+					_divide_hover_tile = grid_pos
+					attack_range_overlay.clear()
+					for pos in _summon_tiles:
+						attack_range_overlay.set_cell(pos, 2, Vector2i(0, 0))
+					if grid_pos in _summon_tiles:
+						attack_range_overlay.set_cell(grid_pos, 0, Vector2i(0, 0))
+			elif ability == "SCORCH2":
 				if grid_pos != _scorch2_center:
 					_scorch2_center = grid_pos
 					hide_damage_preview()
@@ -749,14 +762,6 @@ func _process(_delta: float) -> void:
 			if grid_pos in _divide_tiles:
 				attack_range_overlay.set_cell(grid_pos, 1, Vector2i(0, 0))
 
-	if input_controller.mode == InputController.Mode.SUMMON_TARGETING:
-		if grid_pos != _divide_hover_tile:
-			_divide_hover_tile = grid_pos
-			attack_range_overlay.clear()
-			for pos in _summon_tiles:
-				attack_range_overlay.set_cell(pos, 0, Vector2i(0, 0))
-			if grid_pos in _summon_tiles:
-				attack_range_overlay.set_cell(grid_pos, 1, Vector2i(0, 0))
 
 func _update_movement_arrow(cursor_pos: Vector2i) -> void:
 	if input_controller._locked:
@@ -767,7 +772,7 @@ func _update_movement_arrow(cursor_pos: Vector2i) -> void:
 		movement_arrow.clear_points()
 		arrow_head.clear_points()
 		return
-	if input_controller.mode == InputController.Mode.TARGETING or input_controller.mode == InputController.Mode.SHADE_ABILITY or input_controller.mode == InputController.Mode.UNLOAD or input_controller.mode == InputController.Mode.SUMMON_TARGETING:
+	if input_controller.mode == InputController.Mode.TARGETING or input_controller.mode == InputController.Mode.SHADE_ABILITY or input_controller.mode == InputController.Mode.UNLOAD :
 		movement_arrow.clear_points()
 		arrow_head.clear_points()
 		return
@@ -894,13 +899,3 @@ func hide_damage_preview() -> void:
 	_preview_targets.clear()
 	_preview_target = null
 	_preview_attacker = null
-
-func show_summon_highlight(tiles: Array[Vector2i]) -> void:
-	attack_range_overlay.clear()
-	_summon_tiles = tiles
-	for pos in tiles:
-		attack_range_overlay.set_cell(pos, 2, Vector2i(0, 0))
-
-func clear_summon_highlight() -> void:
-	attack_range_overlay.clear()
-	_summon_tiles.clear()
