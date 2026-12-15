@@ -348,11 +348,6 @@ func _deserialize_action(d: Dictionary) -> BaseAction:
 			var dir = Vector2i(d.get("dir_x", 0), d.get("dir_y", 0))
 			return SpecialAction.new(actor, d["ability_type"], targets, dir, _unpack_path(d))
 
-		BaseAction.Type.OVERWATCH:
-			var actor = game_manager.get_unit_by_id(d["actor_id"])
-			if not actor: return null
-			return OverwatchAction.new(actor)
-
 		BaseAction.Type.DIVIDE:
 			var actor = game_manager.get_unit_by_id(d["actor_id"])
 			if not actor: return null

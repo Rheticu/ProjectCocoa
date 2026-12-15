@@ -356,7 +356,7 @@ func _try_attack(unit: Unit, forced_target: Unit = null) -> bool:
 	print("  %s %s: ataca a %s %s desde %s (score %.0f)%s" % [unit.unit_type, unit.unit_id, target_type, target_id, tile, best["score"], tag])
 	if not path.is_empty():
 		await action_system.execute_remote(MoveAction.new(unit, path))
-		# Si una emboscada u overwatch lo interrumpió, no ataca desde la casilla equivocada
+		# Si una emboscada lo interrumpió, no ataca desde la casilla equivocada
 		if not is_instance_valid(unit) or unit.grid_position != tile:
 			print("    movimiento interrumpido")
 			return true
@@ -465,7 +465,7 @@ func _move_shades(late: bool = false) -> void:
 		await _move_toward(unit, target)
 		if not is_instance_valid(unit):
 			continue
-		# Si un ambush/overwatch lo devolvió o lo dejó en MOVED, no dividas
+		# Si un ambush lo devolvió o lo dejó en MOVED, no dividas
 		if unit.state == Unit.State.MOVED or unit.grid_position == pos_before:
 			await get_tree().create_timer(0.15).timeout
 			continue
@@ -913,13 +913,6 @@ func _attack_tiles_for(unit: Unit) -> Array[Vector2i]:
 			tiles.append(t)
 	return tiles
 
-func _cannon_in_contact_zone(unit: Unit) -> bool:
-	for enemy in _get_visible_enemies(false):
-		var d = grid_system.manhattan_distance(unit.grid_position, enemy.grid_position)
-		if d <= unit.attack_range + enemy.movement_range + 1:
-			return true
-	return false
-
 func _get_cannon_target(unit: Unit) -> Vector2i:
 	var best_pos := Vector2i(-1, -1)
 	var best_dist := 999999
@@ -948,11 +941,6 @@ func _play_cannon(unit: Unit, squatter: Unit) -> void:
 	if is_instance_valid(squatter) and await _try_attack(unit, squatter):
 		return
 	if await _try_attack(unit):
-		return
-	# 2) Enemigos cerca de nuestro alcance: overwatch
-	if _cannon_in_contact_zone(unit):
-		print("  Cannon %s: overwatch en %s" % [unit.unit_id, unit.grid_position])
-		await action_system.execute_remote(OverwatchAction.new(unit))
 		return
 	# 3) Avanzar
 	var target = _get_cannon_target(unit)

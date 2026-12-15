@@ -239,17 +239,6 @@ func _get_type_multiplier(attacker_type: String, defender_type: String) -> float
 func _get_defense_bonus(terrain: String) -> int:
 	return DEFENSE_BONUSES.get(terrain, 0)
 
-func execute_overwatch_attack(attacker: Unit, target: Unit) -> void:
-	var damage = calculate_damage(attacker, target)
-	target.health -= damage
-	target.update_visual()
-	if not target.check_death():
-		unit_damaged.emit.call_deferred(target)
-	else:
-		_handle_death(target)
-	attacker.state = Unit.State.MOVED
-	attacker.update_visual()
-
 func preview_damage(attacker: Unit, target: Unit, multiplier: float = 1.0) -> Dictionary:
 	var dmg_to_target = int(calculate_damage(attacker, target) * multiplier)
 	var remaining_hp = target.health - dmg_to_target

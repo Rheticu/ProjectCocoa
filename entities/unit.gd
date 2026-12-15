@@ -32,7 +32,6 @@ var marked_turns: int = 0
 var shield_turns: int = 0
 var muddle_turns: int = 0
 var boost_turns: int = 0
-var is_in_overwatch: bool = false
 var muddle2_source_turns: int = 0
 var boost2_source_turns: int = 0
 var shield2_source_turns: int = 0

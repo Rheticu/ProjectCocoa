@@ -15,7 +15,6 @@ signal action_executed(action: BaseAction)
 signal action_rejected(reason: String)
 signal move_animation_requested(unit: Unit, path: Array[Vector2i], is_remote: bool)
 signal move_confirmed(unit: Unit)
-signal overwatch_triggered(attacker: Unit, target: Unit, tile: Vector2i, previous_tile: Vector2i)
 signal ambush_triggered(moving_unit: Unit, hidden_unit: Unit, tile: Vector2i, from_unload: bool)
 
 var _is_executing: bool = false
@@ -52,7 +51,6 @@ func _validate(action: BaseAction) -> bool:
 		BaseAction.Type.SPECIAL: return _validate_special(action as SpecialAction)
 		BaseAction.Type.DIVIDE: return _validate_divide(action as DivideAction)
 		BaseAction.Type.END_TURN: return true
-		BaseAction.Type.OVERWATCH: return _validate_overwatch(action as OverwatchAction)
 		BaseAction.Type.LOAD:   return _validate_load(action as LoadAction)
 		BaseAction.Type.UNLOAD: return _validate_unload(action as UnloadAction)
 	return false
@@ -122,7 +120,6 @@ func _execute(action: BaseAction) -> void:
 		BaseAction.Type.PRODUCE:  _execute_produce(action as ProduceAction)
 		BaseAction.Type.END_TURN: _execute_end_turn(action as EndTurnAction)
 		BaseAction.Type.SPECIAL: await _execute_special(action as SpecialAction)
-		BaseAction.Type.OVERWATCH: _execute_overwatch(action as OverwatchAction)
 		BaseAction.Type.DIVIDE: await _execute_divide(action as DivideAction)
 		BaseAction.Type.LOAD:   _execute_load(action as LoadAction)
 		BaseAction.Type.UNLOAD: await _execute_unload(action as UnloadAction)
@@ -225,42 +222,6 @@ func _execute_special(action: SpecialAction) -> void:
 		"THRUST": combat_system.execute_thrust(action.actor, action.targets)
 		"BASH":   combat_system.execute_bash(action.actor, action.targets)
 		"VOLLEY": combat_system.execute_volley(action.actor, action.targets)
-
-func _validate_overwatch(action: OverwatchAction) -> bool:
-	if action.actor.state == Unit.State.MOVED:
-		action_rejected.emit("Unidad ya actuó")
-		return false
-	if action.actor.grid_position != action.actor.original_position:
-		action_rejected.emit("No puedes moverte antes de activar overwatch")
-		return false
-	return true
-
-func _execute_overwatch(action: OverwatchAction) -> void:
-	action.actor.is_in_overwatch = true
-	action.actor.state = Unit.State.MOVED
-	action.actor.update_visual()
-	game_manager.register_overwatch(action.actor)
-
-func check_overwatch_at(unit: Unit, tile: Vector2i, previous_tile: Vector2i) -> bool:
-	return _check_overwatch(unit, tile, previous_tile)
-
-func _check_overwatch(moving_unit: Unit, tile: Vector2i, previous_tile: Vector2i) -> bool:
-	for cannon in game_manager.overwatch_units:
-		if not is_instance_valid(cannon) or not cannon.is_in_overwatch:
-			continue
-		if cannon.team == moving_unit.team:
-			continue
-		if moving_unit.is_shade():
-			continue
-		if not fog_system.is_visible(tile, cannon.team):
-			continue
-		var dist = grid_system.manhattan_distance(cannon.grid_position, tile, false)
-		if dist <= cannon.attack_range:
-			combat_system.execute_overwatch_attack(cannon, moving_unit)
-			overwatch_triggered.emit(cannon, moving_unit, tile, previous_tile)
-			game_manager.clear_overwatch(cannon)
-			return true
-	return false
 
 func check_ambush_at(moving_unit: Unit, tile: Vector2i, previous_tile: Vector2i) -> bool:
 	for unit in game_manager.all_units:
@@ -399,39 +360,10 @@ func _execute_unload(action: UnloadAction) -> void:
 		ambush_triggered.emit(transport.carried_unit, enemy_in_tile, action.unload_tile, true)
 		return
 
-	# ✅ Guardar referencia ANTES de descargar
-	var unloaded_unit = transport.carried_unit
-
 	transport.unload_unit(action.unload_tile)
-
-	if unloaded_unit and _check_overwatch_after_unload(unloaded_unit, action.unload_tile):
-		unloaded_unit.state = Unit.State.MOVED
-		transport.state = Unit.State.MOVED
-		unloaded_unit.update_visual()
-		return
 
 	transport.state = Unit.State.MOVED
 	transport.update_visual()
-
-func _check_overwatch_after_unload(unit: Unit, tile: Vector2i) -> bool:
-	if not unit:  # ✅ Seguridad extra
-		return false
-	for cannon in game_manager.overwatch_units:
-		if not is_instance_valid(cannon) or not cannon.is_in_overwatch:
-			continue
-		if cannon.team == unit.team:
-			continue
-		if unit.is_shade():
-			continue
-		if not fog_system.is_visible(tile, cannon.team):
-			continue
-		var dist = grid_system.manhattan_distance(cannon.grid_position, tile, false)
-		if dist <= cannon.attack_range:
-			combat_system.execute_overwatch_attack(cannon, unit)
-			overwatch_triggered.emit(cannon, unit, tile, tile)
-			game_manager.clear_overwatch(cannon)
-			return true
-	return false
 
 func _validate_summon(action: AbilityAction) -> bool:
 	var shade = action.actor as Shade

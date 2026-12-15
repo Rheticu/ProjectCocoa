@@ -42,13 +42,11 @@ var _atk_cache_pos: Vector2i = Vector2i(-999, -999)
 @onready var combat_system = $"../CombatSystem"
 
 var _current_building: Building = null
-var _overwatch_activated: bool = false
 var _ambush_activated: bool = false
 var _current_ability_shade: Shade = null
 var _current_ability_is_hostile: bool = true
 var _movement_tween: Tween = null
 
-signal _overwatch_resolved
 
 #Hijos del CanvasLayer
 @onready var action_menu = $ActionMenu
@@ -68,7 +66,6 @@ func _ready() -> void:
 	action_menu.end_turn_pressed.connect(_on_action_menu_end_turn)
 	production_menu.unit_selected.connect(_on_unit_produced)
 	production_menu.closed.connect(hide_production_menu)
-	action_system.overwatch_triggered.connect(_on_overwatch_triggered)
 	action_system.ambush_triggered.connect(_on_ambush_triggered)
 	game_manager.shade_view_toggled.connect(_on_shade_view_toggled)
 	selection_system.ability_targets_shown.connect(_on_ability_targets_shown)
@@ -93,7 +90,6 @@ func show_action_menu(unit: Unit) -> void:
 	var has_thrust_targets = selection_system.has_thrust_targets(unit)
 	var has_bash_targets = selection_system.has_bash_targets(unit)
 	var has_volley_targets = selection_system.has_volley_targets(unit) and unit.grid_position == unit.original_position
-	var has_overwatch = unit.unit_type == "Cannon" and unit.grid_position == unit.original_position
 	var has_mark_targets = false
 	var has_scorch_targets = false
 	var has_shield_targets = false
@@ -118,7 +114,7 @@ func show_action_menu(unit: Unit) -> void:
 			has_boost_targets = selection_system.has_ability_targets(shade, "BOOST")
 	action_menu.show_for_unit(
 		unit, building, has_targets, has_thrust_targets, has_bash_targets,
-		has_volley_targets, has_overwatch, has_mark_targets, has_scorch_targets,
+		has_volley_targets, has_mark_targets, has_scorch_targets,
 		has_shield_targets, has_muddle_targets, has_boost_targets, can_load, can_unload
 	)
 	action_menu.modulate.a = 0.0  # invisible hasta colocarlo (evita un parpadeo en la posición anterior)
@@ -423,21 +419,7 @@ func _on_move_started(unit: Unit, path: Array[Vector2i], is_remote: bool) -> voi
 		input_controller.unlock()
 		action_system.move_confirmed.emit(null)
 		return
-	if _overwatch_activated:
-		input_controller.clear_pending_path()
-		unit.state = Unit.State.MOVED
-		unit.update_visual()
-		input_controller.unlock()
-		input_controller.mode = InputController.Mode.IDLE
-		_overwatch_activated = false
-		fog_system.recalculate(game_manager.local_player_id)
-		action_system.move_confirmed.emit(unit)
-		unit.original_position = unit.grid_position
-		if multiplayer_manager.is_network_connected and not is_remote:
-			var action = MoveAction.new(unit, saved_path)
-			var dict = multiplayer_manager.serialize_action(action)
-			multiplayer_manager.send_action(dict)
-		return
+
 	action_system.move_confirmed.emit(unit)
 	input_controller.unlock()
 	if not is_remote:
@@ -448,7 +430,6 @@ func _on_move_started(unit: Unit, path: Array[Vector2i], is_remote: bool) -> voi
 			unit.update_visual()
 
 func _animate_movement(unit: Unit, path: Array[Vector2i], _is_remote: bool = false) -> void:
-	_overwatch_activated = false
 	_ambush_activated = false
 	var previous_tile = unit.grid_position
 	for tile in path:
@@ -474,10 +455,6 @@ func _animate_movement(unit: Unit, path: Array[Vector2i], _is_remote: bool = fal
 				unit.visible = fog_system.is_visible(tile, game_manager.local_player_id)
 		if action_system.check_ambush_at(unit, tile, previous_tile):
 			return
-		if action_system.check_overwatch_at(unit, tile, previous_tile):
-			await _overwatch_resolved
-			if not is_instance_valid(unit):
-				return
 		previous_tile = tile
 
 func _on_action_executed(action: BaseAction) -> void:
@@ -501,28 +478,6 @@ func _on_action_executed(action: BaseAction) -> void:
 			input_controller.mode = InputController.Mode.IDLE
 		BaseAction.Type.ABILITY:
 			_clear_target_highlights()
-
-func _on_overwatch_triggered(_attacker: Unit, target: Unit, _tile: Vector2i, _previous_tile: Vector2i) -> void:
-	_overwatch_activated = true
-	if not is_instance_valid(target):
-		_overwatch_resolved.emit()
-		action_system.move_confirmed.emit(null)
-		return
-	target.get_node("Sprite2D").modulate = Color(2, 0.5, 0.5)
-	movement_arrow.clear_points()
-	arrow_head.clear_points()
-	attack_range_overlay.clear()
-	await get_tree().create_timer(0.5).timeout
-	if not is_instance_valid(target):
-		input_controller.unlock()
-		hud.hide_unit_info()
-		selection_system.deselect()
-		input_controller.mode = InputController.Mode.IDLE
-		_overwatch_resolved.emit()
-		action_system.move_confirmed.emit(null)
-		return
-	target.update_visual()
-	_overwatch_resolved.emit()
 
 func _on_ambush_triggered(moving_unit: Unit, _hidden_unit: Unit, _tile: Vector2i, from_unload: bool) -> void:
 	_ambush_activated = true

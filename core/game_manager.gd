@@ -13,7 +13,6 @@ var local_player_id: int = 0
 var current_map: Node2D
 var all_units: Array[Unit] = []
 var all_buildings: Array[Building] = []
-var overwatch_units: Array[Unit] = []
 var grid_layer: TileMapLayer
 var is_network_game: bool = false
 var is_single_player: bool = false
@@ -146,14 +145,6 @@ func advance_element() -> void:
 func toggle_shade_view() -> void:
 	shade_view_enabled = !shade_view_enabled
 	shade_view_toggled.emit(shade_view_enabled)
-
-func register_overwatch(unit: Unit) -> void:
-	if unit not in overwatch_units:
-		overwatch_units.append(unit)
-
-func clear_overwatch(unit: Unit) -> void:
-	overwatch_units.erase(unit)
-	unit.is_in_overwatch = false
 
 func get_any_unit_at(pos: Vector2i) -> Unit:
 	for u in all_units:

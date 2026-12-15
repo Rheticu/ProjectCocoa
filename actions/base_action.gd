@@ -9,7 +9,6 @@ enum Type {
 	PRODUCE,
 	END_TURN,
 	SPECIAL,
-	OVERWATCH,
 	DIVIDE,
 	LOAD,
 	UNLOAD

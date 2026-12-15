@@ -18,7 +18,6 @@ signal unload_pressed()
 @onready var thrust_btn = $Thrust
 @onready var bash_btn = $Bash
 @onready var volley_btn = $Volley
-@onready var overwatch_btn = $Overwatch
 @onready var mark_btn = $Mark
 @onready var scorch_btn = $Scorch
 @onready var shield_btn = $Shield
@@ -46,7 +45,6 @@ func _ready() -> void:
 	thrust_btn.pressed.connect(func(): ability_pressed.emit("THRUST"))
 	bash_btn.pressed.connect(func(): ability_pressed.emit("BASH"))
 	volley_btn.pressed.connect(func(): ability_pressed.emit("VOLLEY"))
-	overwatch_btn.pressed.connect(func(): ability_pressed.emit("OVERWATCH"))
 	mark_btn.pressed.connect(func(): ability_pressed.emit("MARK"))
 	scorch_btn.pressed.connect(func(): ability_pressed.emit("SCORCH"))
 	shield_btn.pressed.connect(func(): ability_pressed.emit("SHIELD"))
@@ -71,7 +69,6 @@ func show_for_unit(
 	has_thrust_targets: bool = false,
 	has_bash_targets: bool = false,
 	has_volley_targets: bool = false,
-	has_overwatch: bool = false,
 	has_mark_targets: bool = false,
 	has_scorch_targets: bool = false,
 	has_shield_targets: bool = false,
@@ -87,7 +84,6 @@ func show_for_unit(
 	thrust_btn.visible = false
 	bash_btn.visible = false
 	volley_btn.visible = false
-	overwatch_btn.visible = false
 	mark_btn.visible = false
 	scorch_btn.visible = false
 	shield_btn.visible = false
@@ -116,7 +112,6 @@ func show_for_unit(
 			"Sword":   thrust_btn.visible = has_thrust_targets
 			"Spear":   bash_btn.visible = has_bash_targets
 			"Archer":  volley_btn.visible = has_volley_targets
-			"Cannon":  overwatch_btn.visible = has_overwatch
 
 	# Shade habilidades
 	if unit.is_shade():
@@ -151,7 +146,6 @@ func show_for_empty_tile() -> void:
 	thrust_btn.visible = false
 	bash_btn.visible = false
 	volley_btn.visible = false
-	overwatch_btn.visible = false
 	mark_btn.visible = false
 	scorch_btn.visible = false
 	shield_btn.visible = false

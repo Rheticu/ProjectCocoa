@@ -330,14 +330,6 @@ func on_ability_pressed(ability: String) -> void:
 		"VOLLEY":
 			ui_layer.show_volley_options(selection_system.selected_unit)
 
-		"OVERWATCH":
-			action_system.queue_action(
-				OverwatchAction.new(selection_system.selected_unit)
-			)
-			mode = Mode.IDLE
-			selection_system.deselect()
-			return
-
 		"DIVIDE":
 			var drone = selection_system.selected_unit as Drone
 			if drone:
