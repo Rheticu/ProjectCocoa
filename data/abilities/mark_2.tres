@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=6 format=3 uid="uid://by4ugp6f2yc3c"]
+
+[ext_resource type="Script" uid="uid://cmcyjg3dx8ow" path="res://abilities/ability_effect.gd" id="1_2tqcc"]
+[ext_resource type="Script" uid="uid://bcn0ytr22rs71" path="res://abilities/effects/apply_timed_status_effect.gd" id="2_8yg4x"]
+[ext_resource type="Resource" uid="uid://capvclkirgms7" path="res://data/statuses/marked_2.tres" id="3_27n74"]
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="4_kky7q"]
+
+[sub_resource type="Resource" id="Resource_0qccb"]
+script = ExtResource("2_8yg4x")
+status = ExtResource("3_27n74")
+metadata/_custom_type_script = "uid://bcn0ytr22rs71"
+
+[resource]
+script = ExtResource("4_kky7q")
+id = "MARK2"
+display_name = "Mark+"
+mana_cost = 3
+use_wrap = true
+effects = Array[ExtResource("1_2tqcc")]([SubResource("Resource_0qccb")])
+metadata/_custom_type_script = "uid://bp8pwevlvkj7i"

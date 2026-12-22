@@ -22,12 +22,16 @@ func compute_state_string() -> String:
 	for u in units:
 		var pos_x = u.grid_position.x if not u.is_loaded else -1
 		var pos_y = u.grid_position.y if not u.is_loaded else -1
-		var entry = "u:%d,pos:%d:%d,hp:%d,mk:%d,sh:%d,bo:%d,mu:%d,loaded:%d" % [
+		var status_keys = u.statuses.keys()
+		status_keys.sort()
+		var status_str := ""
+		for k in status_keys:
+			status_str += "%s=%d;" % [k, u.statuses[k]]
+		var entry = "u:%d,pos:%d:%d,hp:%d,st:%s,loaded:%d" % [
 			u.unit_id,
 			pos_x, pos_y,
 			u.health,
-			u.marked_turns, u.shield_turns,
-			u.boost_turns, u.muddle_turns,
+			status_str,
 			1 if u.is_loaded else 0
 		]
 		if u.is_shade():

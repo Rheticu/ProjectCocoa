@@ -51,9 +51,9 @@ func recalculate(viewing_team: int) -> void:
 			if building.team == team:
 				tiles[building.building_position] = true
 		for unit in game_manager.all_units:
-			if unit.team != team and unit.marked_turns > 0 and not unit.is_shade():
+			if unit.team != team and unit.is_revealed_to_enemies() and not unit.is_shade():
 				tiles[unit.grid_position] = true
-				if unit.marked2_turns > 0:
+				if unit.reveals_adjacent_tiles():
 					for dir in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 						var adj = unit.grid_position + dir
 						if grid_system.is_in_bounds(adj):
@@ -68,10 +68,10 @@ func recalculate(viewing_team: int) -> void:
 				tiles[tile] = true
 		# Shades enemigos marcados: se revelan en la niebla de Shades
 		for unit in game_manager.all_units:
-			if unit.team == team or not unit.is_shade() or unit.marked_turns <= 0:
+			if unit.team == team or not unit.is_shade() or not unit.is_revealed_to_enemies():
 				continue
 			shade_tiles[unit.grid_position] = true
-			if unit.marked2_turns > 0:
+			if unit.reveals_adjacent_tiles():
 				for dir in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 					var adj = unit.grid_position + dir
 					adj.x = posmod(adj.x, grid_system.map_size.x)  # los Shades hacen wrap horizontal

@@ -28,17 +28,46 @@ enum State {
 }
 
 var state: State = State.IDLE
-var marked_turns: int = 0
-var shield_turns: int = 0
-var muddle_turns: int = 0
-var boost_turns: int = 0
-var muddle2_source_turns: int = 0
-var boost2_source_turns: int = 0
-var shield2_source_turns: int = 0
-var marked2_turns: int = 0
-var aura_muddled: bool = false
-var aura_boosted: bool = false
-var aura_shielded: bool = false
+## Estados activos: id del estado -> turnos restantes.
+var statuses: Dictionary = {}
+
+# Propiedades de compatibilidad: el código viejo sigue usando estos nombres,
+# pero los datos viven en `statuses`. Se irán eliminando al migrar cada sistema.
+var marked_turns: int:
+	get: return get_status_turns("marked")
+	set(value): set_status_turns("marked", value)
+var marked2_turns: int:
+	get: return get_status_turns("marked_2")
+	set(value): set_status_turns("marked_2", value)
+var shield_turns: int:
+	get: return get_status_turns("shielded")
+	set(value): set_status_turns("shielded", value)
+var muddle_turns: int:
+	get: return get_status_turns("muddled")
+	set(value): set_status_turns("muddled", value)
+var boost_turns: int:
+	get: return get_status_turns("boosted")
+	set(value): set_status_turns("boosted", value)
+var shield2_source_turns: int:
+	get: return get_status_turns("shielded_2")
+	set(value): set_status_turns("shielded_2", value)
+var boost2_source_turns: int:
+	get: return get_status_turns("boosted_2")
+	set(value): set_status_turns("boosted_2", value)
+var muddle2_source_turns: int:
+	get: return get_status_turns("muddled_2")
+	set(value): set_status_turns("muddled_2", value)
+## Estados recibidos por aura (se reconstruye en GameManager._recalculate_all_auras).
+var aura_statuses: Array[String] = []
+
+# Compatibilidad temporal (la IA todavía las lee). Solo lectura.
+var aura_muddled: bool:
+	get: return "muddled_2" in aura_statuses
+var aura_boosted: bool:
+	get: return "boosted_2" in aura_statuses
+var aura_shielded: bool:
+	get: return "shielded_2" in aura_statuses
+
 var _hp_preview_tween: Tween = null
 var is_loaded: bool = false
 var summon_attack_bonus: float = 0.0
@@ -74,23 +103,61 @@ func is_shade() -> bool:
 func get_effective_type() -> String:
 	return unit_type
 
+## Estados que afectan a esta unidad ahora: propios + recibidos por aura.
+func _get_active_status_defs() -> Array[StatusDef]:
+	var result: Array[StatusDef] = []
+	for id in statuses:
+		var def := StatusRegistry.get_status(id)
+		if def != null:
+			result.append(def)
+	for id in aura_statuses:
+		var def := StatusRegistry.get_status(id)
+		if def != null:
+			result.append(def)
+	return result
+
+## Si hay algún debuff de ataque, gana el más bajo; si no, el buff más alto.
+func get_attack_multiplier() -> float:
+	var lowest := 1.0
+	var highest := 1.0
+	for def in _get_active_status_defs():
+		lowest = minf(lowest, def.attack_multiplier)
+		highest = maxf(highest, def.attack_multiplier)
+	if lowest < 1.0:
+		return lowest
+	return highest
+
+## Los multiplicadores de defensa no se apilan: cuenta el más alto.
+func get_defense_multiplier() -> float:
+	var best := 1.0
+	for def in _get_active_status_defs():
+		best = maxf(best, def.defense_multiplier)
+	return best
+
 func get_total_defense(terrain_bonus: int) -> int:
-	var base = defense + terrain_bonus
-	if shield_turns > 0 or aura_shielded:
-		return (defense * 3) + terrain_bonus
-	return base
+	return roundi(defense * get_defense_multiplier()) + terrain_bonus
+
+func get_status_turns(id: String) -> int:
+	return statuses.get(id, 0)
+
+func set_status_turns(id: String, turns: int) -> void:
+	if turns > 0:
+		statuses[id] = turns
+	else:
+		statuses.erase(id)
+
+func has_status(id: String) -> bool:
+	return statuses.has(id)
 
 func tick_buffs(current_team) -> void:
-	if team == current_team:
-		if boost_turns > 0:  boost_turns -= 1
-		if shield_turns > 0: shield_turns -= 1
-		if boost2_source_turns > 0:  boost2_source_turns -= 1
-		if shield2_source_turns > 0: shield2_source_turns -= 1
-	else:
-		if marked_turns > 0: marked_turns -= 1
-		if marked2_turns > 0: marked2_turns -= 1
-		if muddle_turns > 0: muddle_turns -= 1
-		if muddle2_source_turns > 0: muddle2_source_turns -= 1
+	var is_owner_turn = (team == current_team)
+	for id in statuses.keys():
+		var def := StatusRegistry.get_status(id)
+		if def == null:
+			continue
+		var ticks_on_owner_turn := def.tick_on == StatusDef.TickOn.OWNER_TURN
+		if ticks_on_owner_turn == is_owner_turn:
+			set_status_turns(id, statuses[id] - 1)
 
 func check_death() -> bool:
 	return health <= 0
@@ -111,17 +178,12 @@ func update_status_label() -> void:
 	var status_label = get_node_or_null("StatusLabel")
 	if not status_label:
 		return
-	var has_positive = (boost_turns > 0 
-		or aura_boosted 
-		or boost2_source_turns > 0 
-		or shield_turns > 0 
-		or aura_shielded 
-		or shield2_source_turns > 0)
-	var has_negative = (muddle_turns > 0 
-		or aura_muddled
-		or muddle2_source_turns > 0
-		or marked_turns > 0
-		or marked2_turns > 0)
+	var has_positive := false
+	var has_negative := false
+	for def in _get_active_status_defs():
+		match def.polarity:
+			StatusDef.Polarity.POSITIVE: has_positive = true
+			StatusDef.Polarity.NEGATIVE: has_negative = true
 	if has_positive and has_negative:
 		status_label.bbcode_enabled = true
 		status_label.text = "[color=#00ff4d]▲[/color][color=#ff1a1a]▼[/color]"
@@ -155,3 +217,26 @@ func hide_hp_preview() -> void:
 	$HealthLabel.modulate.a = 1.0
 	$HealthLabel.remove_theme_color_override("font_color")
 	update_visual()
+
+func add_aura(id: String) -> void:
+	if id not in aura_statuses:
+		aura_statuses.append(id)
+
+## ¿Algún estado hace visible a esta unidad para los enemigos?
+func is_revealed_to_enemies() -> bool:
+	for def in _get_active_status_defs():
+		if def.reveals_unit_to_enemies:
+			return true
+	return false
+
+## ¿Algún estado revela también las casillas adyacentes a esta unidad?
+func reveals_adjacent_tiles() -> bool:
+	for def in _get_active_status_defs():
+		if def.reveals_adjacent_tiles:
+			return true
+	return false
+
+func get_abilities() -> Array[AbilityData]:
+	if data == null:
+		return []
+	return data.abilities

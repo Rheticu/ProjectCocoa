@@ -203,28 +203,14 @@ func show_unit_info(unit: Unit) -> void:
 	unit_defense_label.text = "Def: %d" % unit.defense
 	unit_movement_label.text = "Mov: %d" % unit.movement_range
 	var status_parts = []
-	if unit.marked_turns > 0 and unit.marked2_turns == 0:
-		status_parts.append("Marked %d" % unit.marked_turns)
-	if unit.marked2_turns > 0:
-		status_parts.append("++Marked %d" % unit.marked2_turns)
-	if unit.shield_turns > 0 and unit.shield2_source_turns == 0:
-		status_parts.append("Shield %d" % unit.shield_turns)
-	if unit.boost_turns > 0 and unit.boost2_source_turns == 0:
-		status_parts.append("Boost %d" % unit.boost_turns)
-	if unit.muddle_turns > 0 and unit.muddle2_source_turns == 0:
-		status_parts.append("Muddle %d" % unit.muddle_turns)
-	if unit.boost2_source_turns > 0:
-		status_parts.append("Boost Source")
-	if unit.shield2_source_turns > 0:
-		status_parts.append("Shield Source")
-	if unit.muddle2_source_turns > 0:
-		status_parts.append("Muddle Source")
-	if unit.aura_boosted:
-		status_parts.append("Aura Boost")
-	if unit.aura_shielded:
-		status_parts.append("Aura Shield")
-	if unit.aura_muddled:
-		status_parts.append("Aura Muddle")
+	for id in unit.statuses:
+		var def := StatusRegistry.get_status(id)
+		if def != null:
+			status_parts.append("%s %d" % [def.display_name, unit.statuses[id]])
+	for id in unit.aura_statuses:
+		var def := StatusRegistry.get_status(id)
+		if def != null:
+			status_parts.append("Aura %s" % def.display_name)
 	if status_parts.is_empty():
 		unit_status_label.visible = false
 	else:

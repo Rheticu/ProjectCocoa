@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StatusDef" load_steps=2 format=3 uid="uid://cemh2l6dk8f0a"]
+
+[ext_resource type="Script" uid="uid://b0qdg8iohs0ij" path="res://statuses/status_def.gd" id="1_xladp"]
+
+[resource]
+script = ExtResource("1_xladp")
+id = "shielded"
+display_name = "Shield"
+polarity = 0
+defense_multiplier = 3.0

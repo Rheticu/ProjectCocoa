@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StatusDef" load_steps=2 format=3 uid="uid://bascb1b7e6w8b"]
+
+[ext_resource type="Script" uid="uid://b0qdg8iohs0ij" path="res://statuses/status_def.gd" id="1_j1rf7"]
+
+[resource]
+script = ExtResource("1_j1rf7")
+id = "boosted"
+display_name = "Boost"
+polarity = 0
+attack_multiplier = 2.0

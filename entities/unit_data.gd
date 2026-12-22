@@ -13,3 +13,4 @@ extends Resource
 @export var cost: int = 0
 @export var sprite_team1: Texture2D
 @export var sprite_team2: Texture2D
+@export var abilities: Array[AbilityData] = []

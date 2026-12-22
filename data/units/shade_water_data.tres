@@ -1,8 +1,11 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=4 format=3 uid="uid://4co3aue3mle4"]
+[gd_resource type="Resource" script_class="UnitData" load_steps=7 format=3 uid="uid://4co3aue3mle4"]
 
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="1_jsfon"]
 [ext_resource type="Script" uid="uid://vguawhqk205m" path="res://entities/unit_data.gd" id="1_oalxa"]
+[ext_resource type="Resource" uid="uid://ruqeg408q6pi" path="res://data/abilities/mark.tres" id="2_18tkr"]
 [ext_resource type="Texture2D" uid="uid://du4atbr8b7tvh" path="res://art/units/Water_Shade/water_shade_blue.png" id="2_pb24t"]
 [ext_resource type="Texture2D" uid="uid://y7pcm45piwi4" path="res://art/units/Water_Shade/water_shade_red.png" id="3_r2qm2"]
+[ext_resource type="Resource" uid="uid://by4ugp6f2yc3c" path="res://data/abilities/mark_2.tres" id="3_sk3b6"]
 
 [resource]
 script = ExtResource("1_oalxa")
@@ -16,4 +19,5 @@ shade_element = "WATER"
 cost = 9000
 sprite_team1 = ExtResource("2_pb24t")
 sprite_team2 = ExtResource("3_r2qm2")
+abilities = Array[ExtResource("1_jsfon")]([ExtResource("2_18tkr"), ExtResource("3_sk3b6")])
 metadata/_custom_type_script = "uid://vguawhqk205m"

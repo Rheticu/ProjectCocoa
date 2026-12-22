@@ -38,34 +38,19 @@ func register_unit(unit: Unit) -> void:
 
 func _recalculate_all_auras() -> void:
 	for unit in all_units:
-		unit.aura_muddled = false
-		unit.aura_boosted = false
-		unit.aura_shielded = false
+		unit.aura_statuses.clear()
 	for source in all_units:
-		if source.muddle2_source_turns > 0:
+		for id in source.statuses:
+			var def := StatusRegistry.get_status(id)
+			if def == null or not def.radiates_to_adjacent_allies:
+				continue
 			for other in all_units:
 				if other == source or other.is_shade() != source.is_shade():
 					continue
 				if other.team != source.team:
 					continue
 				if _is_adjacent(other, source):
-					other.aura_muddled = true
-		if source.boost2_source_turns > 0:
-			for other in all_units:
-				if other == source or other.is_shade() != source.is_shade():
-					continue
-				if other.team != source.team:
-					continue
-				if _is_adjacent(other, source):
-					other.aura_boosted = true
-		if source.shield2_source_turns > 0:
-			for other in all_units:
-				if other == source or other.is_shade() != source.is_shade():
-					continue
-				if other.team != source.team:
-					continue
-				if _is_adjacent(other, source):
-					other.aura_shielded = true
+					other.add_aura(id)
 	for unit in all_units:
 		unit.update_visual()
 

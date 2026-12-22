@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusDef" load_steps=2 format=3 uid="uid://4i1h0dwgdrqy"]
+
+[ext_resource type="Script" uid="uid://b0qdg8iohs0ij" path="res://statuses/status_def.gd" id="1_nqq6l"]
+
+[resource]
+script = ExtResource("1_nqq6l")
+id = "boosted_2"
+display_name = "Boost+"
+polarity = 0
+attack_multiplier = 2.0
+radiates_to_adjacent_allies = true

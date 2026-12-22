@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=6 format=3 uid="uid://bnfcv32pjh3cm"]
+
+[ext_resource type="Script" uid="uid://cmcyjg3dx8ow" path="res://abilities/ability_effect.gd" id="1_3nlgw"]
+[ext_resource type="Script" uid="uid://bcn0ytr22rs71" path="res://abilities/effects/apply_timed_status_effect.gd" id="2_msisu"]
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="3_avgg1"]
+[ext_resource type="Resource" uid="uid://crd66x13hp5xr" path="res://data/statuses/muddled.tres" id="3_msisu"]
+
+[sub_resource type="Resource" id="Resource_3nlgw"]
+script = ExtResource("2_msisu")
+status = ExtResource("3_msisu")
+metadata/_custom_type_script = "uid://bcn0ytr22rs71"
+
+[resource]
+script = ExtResource("3_avgg1")
+id = "MUDDLE"
+display_name = "Muddle"
+mana_cost = 2
+use_wrap = true
+effects = Array[ExtResource("1_3nlgw")]([SubResource("Resource_3nlgw")])
+metadata/_custom_type_script = "uid://bp8pwevlvkj7i"

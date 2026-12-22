@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusDef" load_steps=2 format=3 uid="uid://capvclkirgms7"]
+
+[ext_resource type="Script" uid="uid://b0qdg8iohs0ij" path="res://statuses/status_def.gd" id="1_2q5gm"]
+
+[resource]
+script = ExtResource("1_2q5gm")
+id = "marked_2"
+display_name = "Marked+"
+polarity = 1
+tick_on = 1
+reveals_unit_to_enemies = true
+reveals_adjacent_tiles = true
+aura_status_id = ""

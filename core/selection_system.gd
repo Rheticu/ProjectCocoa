@@ -107,36 +107,38 @@ func has_volley_targets(unit: Unit) -> bool:
 					return true
 	return false
 
+func _ability_target_matches(def: AbilityData, caster: Unit, unit: Unit) -> bool:
+	match def.target_filter:
+		AbilityData.TargetFilter.ENEMY: return unit.team != caster.team
+		AbilityData.TargetFilter.ALLY: return unit.team == caster.team
+		AbilityData.TargetFilter.ANY_UNIT: return true
+	return false
+
 func show_ability_options(shade: Shade, ability: String) -> void:
 	var targets: Array[Unit] = []
-	for unit in game_manager.all_units:
-		if not unit.visible:
-			continue
-		if not combat_system.can_use_ability(shade, unit):
-			continue
-		match ability:
-			"MARK", "SCORCH", "MUDDLE", "MARK2", "MUDDLE2", "SCORCH2":
-				if unit.team != shade.team:
-					targets.append(unit)
-			"SHIELD", "BOOST", "SHIELD2", "BOOST2":
-				if unit.team == shade.team:
-					targets.append(unit)
+	var def := AbilityRegistry.get_ability(ability)
+	if def != null:
+		for unit in game_manager.all_units:
+			if not unit.visible:
+				continue
+			if not combat_system.can_use_ability_on(shade, def, unit):
+				continue
+			if _ability_target_matches(def, shade, unit):
+				targets.append(unit)
 	attack_targets = targets
 	ability_targets_shown.emit(targets)
 
 func has_ability_targets(shade: Shade, ability: String) -> bool:
+	var def := AbilityRegistry.get_ability(ability)
+	if def == null:
+		return false
 	for unit in game_manager.all_units:
 		if not unit.visible:
 			continue
-		if not combat_system.can_use_ability(shade, unit):
+		if not combat_system.can_use_ability_on(shade, def, unit):
 			continue
-		match ability:
-			"MARK", "SCORCH", "MUDDLE":
-				if unit.team != shade.team:
-					return true
-			"SHIELD", "BOOST":
-				if unit.team == shade.team:
-					return true
+		if _ability_target_matches(def, shade, unit):
+			return true
 	return false
 
 func get_movement_path_to(destination: Vector2i) -> Array[Vector2i]:

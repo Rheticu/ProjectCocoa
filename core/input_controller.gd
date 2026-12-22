@@ -187,7 +187,7 @@ func _handle_left_click() -> void:
 					mode = Mode.IDLE
 					selection_system.deselect()
 				return
-			var is_shade_ability = _pending_ability in ["MARK", "SCORCH", "SHIELD", "MUDDLE", "BOOST"]
+			var is_shade_ability = AbilityRegistry.has_ability(_pending_ability)
 			var target = game_manager.get_unit_at(grid_pos, game_manager.shade_view_enabled) if not is_shade_ability else game_manager.get_any_unit_at(grid_pos)
 			if target and target in selection_system.attack_targets:
 				var unit = selection_system.selected_unit

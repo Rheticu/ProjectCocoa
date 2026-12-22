@@ -86,7 +86,14 @@ func _validate_ability(action: AbilityAction) -> bool:
 		return false
 	if action.ability in ["SUMMON1", "SUMMON2"]:
 		return _validate_summon(action)
-	if not combat_system.can_use_ability(shade, action.target):
+	var def := AbilityRegistry.get_ability(action.ability)
+	if def == null:
+		action_rejected.emit("Habilidad desconocida: %s" % action.ability)
+		return false
+	if shade.mana < def.mana_cost:
+		action_rejected.emit("Maná insuficiente")
+		return false
+	if not combat_system.can_use_ability_on(shade, def, action.target):
 		action_rejected.emit("No puede usar habilidad")
 		return false
 	return true
@@ -162,8 +169,35 @@ func _execute_ability(action: AbilityAction) -> void:
 	if action.ability in ["SUMMON1", "SUMMON2"]:
 		_execute_summon(action)
 		return
-	var shade = action.actor as Shade
-	combat_system.execute_ability(shade, action.ability, action.target, game_manager.current_element)
+	var def := AbilityRegistry.get_ability(action.ability)
+	if def == null:
+		push_error("Habilidad desconocida: %s" % action.ability)
+		return
+	_execute_ability_data(action, def)
+
+func _execute_ability_data(action: AbilityAction, def: AbilityData) -> void:
+	var shade := action.actor as Shade
+	shade.mana -= def.mana_cost
+
+	var ctx := AbilityContext.new()
+	ctx.caster = action.actor
+	ctx.ability = def
+	ctx.target = action.target
+	ctx.target_pos = action.target_pos
+	ctx.game_manager = game_manager
+	ctx.combat_system = combat_system
+	ctx.grid_system = grid_system
+	ctx.fog_system = fog_system
+
+	for effect in def.effects:
+		effect.apply(ctx)
+
+	game_manager._recalculate_all_auras()
+
+	action.actor.state = Unit.State.MOVED
+	action.actor.update_visual()
+	if is_instance_valid(action.target):
+		action.target.update_visual()
 
 func _execute_capture(action: CaptureAction) -> void:
 	if not action.move_path.is_empty():

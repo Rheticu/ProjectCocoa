@@ -48,95 +48,6 @@ func execute_attack(attacker: Unit, target: Unit) -> void:
 	if attacker.check_death():
 		_handle_death(attacker)
 
-func _get_aura_targets(source: Unit) -> Array[Unit]:
-	var result: Array[Unit] = []
-	var dirs = [Vector2i(0,-1), Vector2i(0,1), Vector2i(-1,0), Vector2i(1,0)]
-	for dir in dirs:
-		var adjacent_pos = source.grid_position + dir
-		for unit in game_manager.all_units:
-			if unit == source:
-				continue
-			if unit.grid_position != adjacent_pos:
-				continue
-			if unit.is_shade() != source.is_shade():
-				continue
-			result.append(unit)
-	return result
-
-func execute_ability(shade: Shade, ability: String, target: Unit, current_element: GameManager.Element) -> void:
-	match ability:
-		"MARK":
-			shade.mana -= 2
-			target.marked_turns = 4 if current_element == GameManager.Element.WATER else 2
-		"SCORCH":
-			shade.mana -= 2
-			var multiplier = 2.5 if current_element == GameManager.Element.FIRE else 1.0
-			var dmg = int(max(0.0, multiplier * shade.health/5 - target.get_total_defense(0)))
-			target.health -= dmg
-			target.update_visual()
-			if not target.check_death():
-				unit_damaged.emit.call_deferred(target)
-			else:
-				_handle_death(target)
-		"SHIELD":
-			shade.mana -= 2
-			target.shield_turns = 4 if current_element == GameManager.Element.METAL else 2
-		"MUDDLE":
-			shade.mana -= 2
-			target.muddle_turns = 4 if current_element == GameManager.Element.EARTH else 2
-		"BOOST":
-			shade.mana -= 2
-			target.boost_turns = 4 if current_element == GameManager.Element.WOOD else 2
-		"MUDDLE2":
-			shade.mana -= 3
-			target.muddle_turns = 4 if current_element == GameManager.Element.EARTH else 2
-			target.muddle2_source_turns = 4 if current_element == GameManager.Element.EARTH else 2
-			for adj in _get_aura_targets(target):
-				if adj.team == target.team:
-					adj.aura_muddled = true
-			game_manager._recalculate_all_auras()
-		"BOOST2":
-			shade.mana -= 3
-			target.boost_turns = 4 if current_element == GameManager.Element.WOOD else 2
-			target.boost2_source_turns = 4 if current_element == GameManager.Element.WOOD else 2
-			for adj in _get_aura_targets(target):
-				if adj.team == target.team:
-					adj.aura_boosted = true
-			game_manager._recalculate_all_auras()
-		"SHIELD2":
-			shade.mana -= 3
-			target.shield_turns = 4 if current_element == GameManager.Element.METAL else 2
-			target.shield2_source_turns = 4 if current_element == GameManager.Element.METAL else 2
-			for adj in _get_aura_targets(target):
-				if adj.team == target.team:
-					adj.aura_shielded = true
-			game_manager._recalculate_all_auras()
-		"SCORCH2":
-			shade.mana -= 3
-			var multiplier = 2.5 if current_element == GameManager.Element.FIRE else 1.0
-			var dirs = [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
-			for dir in dirs:
-				var pos = target.grid_position + dir
-				for unit in game_manager.all_units:
-					if unit.grid_position == pos and unit.team != shade.team and unit.is_shade() == target.is_shade():
-						var dmg = int(max(0.0, multiplier * shade.health/5 - unit.get_total_defense(0)))
-						unit.health -= dmg
-						unit.update_visual()
-						if not unit.check_death():
-							unit_damaged.emit.call_deferred(unit)
-						else:
-							_handle_death(unit)
-		"MARK2":
-			shade.mana -= 3
-			target.marked_turns = 4 if current_element == GameManager.Element.WATER else 2
-			target.marked2_turns = 4 if current_element == GameManager.Element.WATER else 2
-			game_manager._recalculate_all_auras()
-
-
-	shade.state = Unit.State.MOVED
-	shade.update_visual()
-	target.update_visual()
-
 func execute_thrust(attacker: Unit, targets: Array[Unit]) -> void:
 	for target in targets:
 		if not is_instance_valid(target):
@@ -187,11 +98,7 @@ func execute_volley(attacker: Unit, targets: Array[Unit]) -> void:
 
 func calculate_damage(attacker: Unit, target: Unit) -> int:
 	var multiplier = _get_type_multiplier(attacker.get_effective_type(), target.get_effective_type())
-	var attack_mod = 1.0
-	if attacker.muddle_turns > 0 or attacker.aura_muddled:
-		attack_mod = 1.0 / 3.0
-	elif attacker.boost_turns > 0 or attacker.aura_boosted:
-		attack_mod = 2.0
+	var attack_mod = attacker.get_attack_multiplier()
 	var terrain = grid_system.get_terrain_type(target.grid_position)
 	var terrain_bonus = _get_defense_bonus(terrain)
 	if target.is_shade():
@@ -210,13 +117,13 @@ func can_attack(attacker: Unit, target: Unit) -> bool:
 	var dist = grid_system.manhattan_distance(attacker.grid_position, target.grid_position, attacker.is_shade())
 	return dist <= attacker.attack_range
 
-func can_use_ability(shade: Shade, target: Unit) -> bool:
-	if shade.mana < 2:
+func can_use_ability_on(caster: Unit, def: AbilityData, target: Unit) -> bool:
+	if caster.state == Unit.State.MOVED:
 		return false
-	if shade.state == Unit.State.MOVED:
+	if caster is Shade and (caster as Shade).mana < def.mana_cost:
 		return false
-	var dist = grid_system.manhattan_distance(shade.grid_position, target.grid_position, true)
-	return dist <= shade.ability_range
+	var dist = grid_system.manhattan_distance(caster.grid_position, target.grid_position, def.use_wrap)
+	return dist <= def.get_range(caster)
 
 func _can_counterattack(counterattacker: Unit, original_attacker: Unit) -> bool:
 	var dist = grid_system.manhattan_distance(counterattacker.grid_position, original_attacker.grid_position, counterattacker.is_shade())
@@ -252,13 +159,17 @@ func preview_damage(attacker: Unit, target: Unit, multiplier: float = 1.0) -> Di
 		"has_counter": has_counter
 	}
 
+func apply_direct_damage(target: Unit, amount: int) -> void:
+	target.health -= amount
+	target.update_visual()
+	if not target.check_death():
+		unit_damaged.emit.call_deferred(target)
+	else:
+		_handle_death(target)
+
 func calculate_damage_with_hp(attacker: Unit, target: Unit, attacker_hp: int) -> int:
 	var multiplier = _get_type_multiplier(attacker.get_effective_type(), target.get_effective_type())
-	var attack_mod = 1.0
-	if attacker.muddle_turns > 0 or attacker.aura_muddled:
-		attack_mod = 1.0 / 3.0
-	elif attacker.boost_turns > 0 or attacker.aura_boosted:
-		attack_mod = 2.0
+	var attack_mod = attacker.get_attack_multiplier()
 	var terrain = grid_system.get_terrain_type(target.grid_position)
 	var terrain_bonus = _get_defense_bonus(terrain)
 	if target.is_shade():

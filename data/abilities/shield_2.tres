@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=6 format=3 uid="uid://clqsysqviqtq8"]
+
+[ext_resource type="Script" uid="uid://cmcyjg3dx8ow" path="res://abilities/ability_effect.gd" id="1_ll3vf"]
+[ext_resource type="Script" uid="uid://bcn0ytr22rs71" path="res://abilities/effects/apply_timed_status_effect.gd" id="2_p4pxg"]
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="2_ttagk"]
+[ext_resource type="Resource" uid="uid://dprbopl6ywbys" path="res://data/statuses/shielded_2.tres" id="3_xufxu"]
+
+[sub_resource type="Resource" id="Resource_fwrtl"]
+script = ExtResource("2_p4pxg")
+status = ExtResource("3_xufxu")
+metadata/_custom_type_script = "uid://bcn0ytr22rs71"
+
+[resource]
+script = ExtResource("2_ttagk")
+id = "SHIELD2"
+display_name = "Shield+"
+mana_cost = 3
+target_filter = 1
+use_wrap = true
+effects = Array[ExtResource("1_ll3vf")]([SubResource("Resource_fwrtl")])
+metadata/_custom_type_script = "uid://bp8pwevlvkj7i"

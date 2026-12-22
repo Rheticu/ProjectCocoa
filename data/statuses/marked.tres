@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusDef" load_steps=2 format=3 uid="uid://cb5y41sb4h1t"]
+
+[ext_resource type="Script" uid="uid://b0qdg8iohs0ij" path="res://statuses/status_def.gd" id="1_fvdup"]
+
+[resource]
+script = ExtResource("1_fvdup")
+id = "marked"
+display_name = "Marked"
+polarity = 1
+tick_on = 1
+reveals_unit_to_enemies = true

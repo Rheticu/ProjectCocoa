@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=6 format=3 uid="uid://doh2p6fdbt08n"]
+
+[ext_resource type="Script" uid="uid://cmcyjg3dx8ow" path="res://abilities/ability_effect.gd" id="1_l6juq"]
+[ext_resource type="Script" uid="uid://bcn0ytr22rs71" path="res://abilities/effects/apply_timed_status_effect.gd" id="2_tdvtj"]
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="3_hs4cn"]
+[ext_resource type="Resource" uid="uid://bascb1b7e6w8b" path="res://data/statuses/boosted.tres" id="3_tdvtj"]
+
+[sub_resource type="Resource" id="Resource_l6juq"]
+script = ExtResource("2_tdvtj")
+status = ExtResource("3_tdvtj")
+metadata/_custom_type_script = "uid://bcn0ytr22rs71"
+
+[resource]
+script = ExtResource("3_hs4cn")
+id = "BOOST"
+display_name = "Boost"
+mana_cost = 2
+target_filter = 1
+use_wrap = true
+effects = Array[ExtResource("1_l6juq")]([SubResource("Resource_l6juq")])
+metadata/_custom_type_script = "uid://bp8pwevlvkj7i"

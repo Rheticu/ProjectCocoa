@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3 uid="uid://dodmryllbnho2"]
+
+[ext_resource type="Script" uid="uid://cmcyjg3dx8ow" path="res://abilities/ability_effect.gd" id="1_12hql"]
+[ext_resource type="Script" uid="uid://b57n4i4p5vb0p" path="res://abilities/effects/damage_effect.gd" id="2_tquhb"]
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="2_vghk8"]
+
+[sub_resource type="Resource" id="Resource_ccaub"]
+script = ExtResource("2_tquhb")
+metadata/_custom_type_script = "uid://b57n4i4p5vb0p"
+
+[resource]
+script = ExtResource("2_vghk8")
+id = "SCORCH"
+display_name = "Scorch"
+mana_cost = 2
+use_wrap = true
+effects = Array[ExtResource("1_12hql")]([SubResource("Resource_ccaub")])
+metadata/_custom_type_script = "uid://bp8pwevlvkj7i"

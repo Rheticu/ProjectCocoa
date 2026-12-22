@@ -13,7 +13,7 @@ var _current_thrust_direction: Vector2i = Vector2i.ZERO
 var _bash_overlays: Dictionary = {}
 var _current_bash_direction: Vector2i = Vector2i.ZERO
 var _volley_center: Vector2i = Vector2i(-1,-1)
-var _scorch2_center: Vector2i = Vector2i(-1, -1)
+var _ability_hover_center: Vector2i = Vector2i(-1, -1)
 var _divide_tiles: Array[Vector2i] = []
 var _divide_hover_tile: Vector2i = Vector2i(-999, -999)
 var _cursor_path: Array[Vector2i] = []
@@ -168,18 +168,22 @@ func _on_action_menu_ability(ability: String) -> void:
 	hide_action_menu()
 	input_controller.on_ability_pressed(ability)
 
+## Las habilidades hostiles apuntan a enemigos (define el color del overlay).
+func _is_hostile_ability(ability: String) -> bool:
+	var def := AbilityRegistry.get_ability(ability)
+	return def != null and def.target_filter == AbilityData.TargetFilter.ENEMY
+
 func _on_ability_targets_shown(targets: Array[Unit]) -> void:
 	move_range_overlay.clear()
 	selection_system.attack_targets = targets
 	var shade = selection_system.selected_unit as Shade
 	if shade:
-		var hostile_abilities = ["MARK", "SCORCH", "MUDDLE", "MARK2", "MUDDLE2", "SCORCH2"]
-		var is_hostile = input_controller._pending_ability in hostile_abilities
-		show_ability_range(shade, is_hostile)
+		show_ability_range(shade, _is_hostile_ability(input_controller._pending_ability))
 
 func show_ability_range(shade: Shade, is_hostile: bool) -> void:
 	_current_ability_shade = shade
 	_current_ability_is_hostile = is_hostile
+	_ability_hover_center = Vector2i(-1, -1)
 	attack_range_overlay.clear()
 	if input_controller._pending_ability in ["SUMMON1", "SUMMON2"]:
 		var tiles = selection_system.get_valid_summon_tiles(shade)
@@ -188,7 +192,10 @@ func show_ability_range(shade: Shade, is_hostile: bool) -> void:
 		for pos in tiles:
 			attack_range_overlay.set_cell(pos, 2, Vector2i(0, 0))
 	else:
-		var tiles = grid_system.get_tiles_in_range(shade.grid_position, shade.ability_range, false)
+		var def := AbilityRegistry.get_ability(input_controller._pending_ability)
+		var range_val: int = def.get_range(shade) if def != null else shade.ability_range
+		var wrap: bool = def.use_wrap if def != null else false
+		var tiles = grid_system.get_tiles_in_range(shade.grid_position, range_val, wrap)
 		var source_id = 0 if is_hostile else 2
 		for pos in tiles:
 			attack_range_overlay.set_cell(pos, source_id, Vector2i(0, 0))
@@ -401,7 +408,7 @@ func _on_move_started(unit: Unit, path: Array[Vector2i], is_remote: bool) -> voi
 	var saved_path = path.duplicate()
 	_saved_move_path = saved_path
 	if is_remote and unit.team != game_manager.local_player_id:
-		if unit.marked_turns > 0:
+		if unit.is_revealed_to_enemies():
 			if unit.is_shade():
 				unit.visible = game_manager.shade_view_enabled
 			else:
@@ -444,7 +451,7 @@ func _animate_movement(unit: Unit, path: Array[Vector2i], _is_remote: bool = fal
 			tween.tween_interval(0.04)
 			await tween.finished
 		if unit.team != game_manager.local_player_id:
-			if unit.marked_turns > 0:
+			if unit.is_revealed_to_enemies():
 				if unit.is_shade():
 					unit.visible = game_manager.shade_view_enabled
 				else:
@@ -577,7 +584,7 @@ func _process(_delta: float) -> void:
 		if input_controller.mode == InputController.Mode.SHADE_ABILITY:
 			var ability = input_controller._pending_ability
 			var attacker = selection_system.selected_unit
-			var is_hostile = ability in ["MARK", "SCORCH", "MUDDLE", "MARK2", "SCORCH2", "MUDDLE2"]
+			var is_hostile = _is_hostile_ability(ability)
 			if ability in ["SUMMON1", "SUMMON2"]:
 				if grid_pos != _divide_hover_tile:
 					_divide_hover_tile = grid_pos
@@ -586,54 +593,60 @@ func _process(_delta: float) -> void:
 						attack_range_overlay.set_cell(pos, 2, Vector2i(0, 0))
 					if grid_pos in _summon_tiles:
 						attack_range_overlay.set_cell(grid_pos, 0, Vector2i(0, 0))
-			elif ability == "SCORCH2":
-				if grid_pos != _scorch2_center:
-					_scorch2_center = grid_pos
+			elif AbilityRegistry.has_ability(ability):
+				if grid_pos != _ability_hover_center:
+					_ability_hover_center = grid_pos
 					hide_damage_preview()
 					_current_preview_target = null
 					for unit in game_manager.all_units:
 						unit.update_visual()
 					attack_range_overlay.clear()
-					var range_tiles = grid_system.get_tiles_in_range(attacker.grid_position, attacker.ability_range, true)
+					var def := AbilityRegistry.get_ability(ability)
+					var range_tiles = grid_system.get_tiles_in_range(attacker.grid_position, def.get_range(attacker), def.use_wrap)
+					var range_source := 0 if is_hostile else 2
 					for pos in range_tiles:
-						attack_range_overlay.set_cell(pos, 0, Vector2i(0, 0))
+						attack_range_overlay.set_cell(pos, range_source, Vector2i(0, 0))
 					if grid_pos in range_tiles:
-						var area_tiles = [grid_pos, grid_pos + Vector2i.UP, grid_pos + Vector2i.DOWN, grid_pos + Vector2i.LEFT, grid_pos + Vector2i.RIGHT]
+						var area_tiles: Array[Vector2i] = []
+						for area_offset in def.area_offsets:
+							var area_pos: Vector2i = grid_pos + area_offset
+							if def.use_wrap:
+								area_pos = grid_system.wrap_x(area_pos)
+							area_tiles.append(area_pos)
 						for pos in area_tiles:
 							attack_range_overlay.set_cell(pos, 1, Vector2i(0, 0))
-						var mult = 2.5 if game_manager.current_element == GameManager.Element.FIRE else 1.0
+						var damage_effect: DamageEffect = null
+						for effect in def.effects:
+							if effect is DamageEffect:
+								damage_effect = effect as DamageEffect
+								break
+						var ctx := AbilityContext.new()
+						ctx.caster = attacker
+						ctx.game_manager = game_manager
+						var element_active := ctx.is_element_active()
+						var tint := Color(2, 0.5, 0.5) if is_hostile else Color(0.5, 2, 0.5)
 						var first_target: Unit = null
 						for pos in area_tiles:
 							var t = game_manager.get_unit_at(pos, game_manager.shade_view_enabled)
-							if t and t.team != attacker.team and t.visible and t.is_shade() == game_manager.shade_view_enabled:
-								t.get_node("Sprite2D").modulate = Color(2, 0.5, 0.5)
-								var scorch_dmg = int(max(0.0, mult * attacker.health / 5.0 - t.get_total_defense(0)))
-								show_damage_preview(attacker, t, 1.0, true, scorch_dmg)
-								if first_target == null:
-									first_target = t
+							if t == null or not t.visible or t.is_shade() != game_manager.shade_view_enabled:
+								continue
+							if not selection_system._ability_target_matches(def, attacker, t):
+								continue
+							t.get_node("Sprite2D").modulate = tint
+							if damage_effect != null:
+								show_damage_preview(attacker, t, 1.0, true, damage_effect.calculate_damage(attacker, t, element_active))
+							if first_target == null:
+								first_target = t
 						_current_preview_target = first_target
 			else:
-				var hovered_target: Unit = null
 				for target in selection_system.attack_targets:
 					if target.grid_position == grid_pos:
 						target.get_node("Sprite2D").modulate = Color(2, 0.5, 0.5) if is_hostile else Color(0.5, 2, 0.5)
-						hovered_target = target
 					else:
 						target.update_visual()
-				if hovered_target and attacker and ability == "SCORCH":
-					var correct_view = hovered_target.is_shade() == game_manager.shade_view_enabled
-					if correct_view and hovered_target != _current_preview_target:
-						_current_preview_target = hovered_target
-						var mult = 2.5 if game_manager.current_element == GameManager.Element.FIRE else 1.0
-						var scorch_dmg = int(max(0.0, mult * attacker.health / 5.0 - hovered_target.get_total_defense(0)))
-						show_damage_preview(attacker, hovered_target, 1.0, true, scorch_dmg)
-					elif not correct_view and _current_preview_target != null:
-						_current_preview_target = null
-						hide_damage_preview()
-				else:
-					if _current_preview_target != null:
-						_current_preview_target = null
-						hide_damage_preview()
+				if _current_preview_target != null:
+					_current_preview_target = null
+					hide_damage_preview()
 
 	if input_controller.mode == InputController.Mode.TARGETING and input_controller._pending_ability == "THRUST":
 		var dir = get_thrust_direction_at(grid_pos)
@@ -716,7 +729,6 @@ func _process(_delta: float) -> void:
 				attack_range_overlay.set_cell(pos, 0, Vector2i(0, 0))
 			if grid_pos in _divide_tiles:
 				attack_range_overlay.set_cell(grid_pos, 1, Vector2i(0, 0))
-
 
 func _update_movement_arrow(cursor_pos: Vector2i) -> void:
 	if input_controller._locked:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusDef" load_steps=2 format=3 uid="uid://crd66x13hp5xr"]
+
+[ext_resource type="Script" uid="uid://b0qdg8iohs0ij" path="res://statuses/status_def.gd" id="1_iudpi"]
+
+[resource]
+script = ExtResource("1_iudpi")
+id = "muddled"
+display_name = "Muddle"
+polarity = 1
+tick_on = 1
+attack_multiplier = 0.3333333333333333
