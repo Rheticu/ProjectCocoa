@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3 uid="uid://kiwvcussp70f"]
+
+[ext_resource type="Script" uid="uid://cmcyjg3dx8ow" path="res://abilities/ability_effect.gd" id="1_4omal"]
+[ext_resource type="Script" uid="uid://durgkx5p6t1am" path="res://abilities/effects/weapon_damage_effect.gd" id="2_05cih"]
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="2_y8jjr"]
+
+[sub_resource type="Resource" id="Resource_ejldc"]
+script = ExtResource("2_05cih")
+damage_factor = 0.6
+metadata/_custom_type_script = "uid://durgkx5p6t1am"
+
+[resource]
+script = ExtResource("2_y8jjr")
+id = "VOLLEY"
+display_name = "Volley"
+can_use_after_move = false
+targeting = 1
+area_offsets = Array[Vector2i]([Vector2i(1, -1), Vector2i(2, 0), Vector2i(1, 1)])
+target_layer = 1
+target_needs_unit = false
+effects = Array[ExtResource("1_4omal")]([SubResource("Resource_ejldc")])
+metadata/_custom_type_script = "uid://bp8pwevlvkj7i"

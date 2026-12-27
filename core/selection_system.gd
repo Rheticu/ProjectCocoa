@@ -12,6 +12,7 @@ var selected_unit: Unit = null
 var inspected_unit: Unit = null
 var reachable_cells: Array[Vector2i] = []
 var attack_targets: Array[Unit] = []
+const DIRECTIONS = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 signal unit_selected(unit: Unit, reachable: Array[Vector2i])
 signal unit_deselected()
@@ -73,40 +74,6 @@ func has_attack_targets(unit: Unit) -> bool:
 			return true
 	return false
 
-func has_thrust_targets(unit: Unit) -> bool:
-	for i in range(1, 3):
-		for dir in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			var pos = unit.grid_position + dir * i
-			for target in game_manager.all_units:
-				if target.visible and target.team != unit.team and target.grid_position == pos:
-					return true
-	return false
-
-func has_bash_targets(unit: Unit) -> bool:
-	for dir in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-		for offset in [-1, 0, 1]:
-			var pos: Vector2i
-			if dir == Vector2i.UP or dir == Vector2i.DOWN:
-				pos = unit.grid_position + dir + Vector2i(offset, 0)
-			else:
-				pos = unit.grid_position + dir + Vector2i(0, offset)
-			for target in game_manager.all_units:
-				if target.visible and target.team != unit.team and target.grid_position == pos:
-					return true
-	return false
-
-func has_volley_targets(unit: Unit) -> bool:
-	if unit.grid_position != unit.original_position:
-		return false
-	var centers = grid_system.get_tiles_in_range(unit.grid_position, unit.attack_range, false)
-	for center in centers:
-		for dir in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			var pos = center + dir
-			for target in game_manager.all_units:
-				if target.visible and target.team != unit.team and target.grid_position == pos:
-					return true
-	return false
-
 func _ability_target_matches(def: AbilityData, caster: Unit, unit: Unit) -> bool:
 	match def.target_filter:
 		AbilityData.TargetFilter.ENEMY: return unit.team != caster.team
@@ -114,30 +81,58 @@ func _ability_target_matches(def: AbilityData, caster: Unit, unit: Unit) -> bool
 		AbilityData.TargetFilter.ANY_UNIT: return true
 	return false
 
-func show_ability_options(shade: Shade, ability: String) -> void:
+func make_ability_context(caster: Unit, def: AbilityData, target: Unit = null, target_pos: Vector2i = Vector2i(-1, -1)) -> AbilityContext:
+	var ctx := AbilityContext.new()
+	ctx.caster = caster
+	ctx.ability = def
+	ctx.target = target
+	ctx.target_pos = target_pos
+	ctx.game_manager = game_manager
+	ctx.combat_system = combat_system
+	ctx.grid_system = grid_system
+	ctx.fog_system = fog_system
+	return ctx
+
+## A quién golpearía la habilidad si se usara centrada en esa casilla.
+func get_victims_at(caster: Unit, def: AbilityData, tile: Vector2i) -> Array[Unit]:
+	return make_ability_context(caster, def, null, tile).find_victims()
+
+func show_ability_options(caster: Unit, ability: String) -> void:
 	var targets: Array[Unit] = []
 	var def := AbilityRegistry.get_ability(ability)
-	if def != null:
+	if def != null and not def.is_free_tile_ability() and def.targeting != AbilityData.Targeting.DIRECTION:
 		for unit in game_manager.all_units:
 			if not unit.visible:
 				continue
-			if not combat_system.can_use_ability_on(shade, def, unit):
+			if not combat_system.can_use_ability_on(caster, def, unit):
 				continue
-			if _ability_target_matches(def, shade, unit):
+			if _ability_target_matches(def, caster, unit):
 				targets.append(unit)
 	attack_targets = targets
 	ability_targets_shown.emit(targets)
 
-func has_ability_targets(shade: Shade, ability: String) -> bool:
+func has_ability_targets(caster: Unit, ability: String) -> bool:
 	var def := AbilityRegistry.get_ability(ability)
-	if def == null:
+	if def == null or not combat_system.can_use_ability_now(caster, def):
+		return false
+	if def.is_empty_tile_ability():
+		return not get_valid_ability_tiles(caster, def).is_empty()
+	if def.is_free_tile_ability():
+		for tile in grid_system.get_tiles_in_range(caster.grid_position, def.get_range(caster), def.use_wrap):
+			if not get_victims_at(caster, def, tile).is_empty():
+				return true
+		return false
+	if def.targeting == AbilityData.Targeting.DIRECTION:
+		for dir in DIRECTIONS:
+			if not get_victims_in_direction(caster, def, dir).is_empty():
+				return true
 		return false
 	for unit in game_manager.all_units:
 		if not unit.visible:
 			continue
-		if not combat_system.can_use_ability_on(shade, def, unit):
+		if not combat_system.can_use_ability_on(caster, def, unit):
 			continue
-		if _ability_target_matches(def, shade, unit):
+		if _ability_target_matches(def, caster, unit):
 			return true
 	return false
 
@@ -181,12 +176,36 @@ func get_valid_unload_tiles(transport: TransportUnit) -> Array[Vector2i]:
 			tiles.append(pos)
 	return tiles
 
-func get_valid_summon_tiles(shade: Shade) -> Array[Vector2i]:
+func get_valid_ability_tiles(caster: Unit, def: AbilityData) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []
-	for pos in grid_system.get_tiles_in_range(shade.grid_position, shade.ability_range, true):
+	var ctx := make_ability_context(caster, def)
+	for pos in grid_system.get_tiles_in_range(caster.grid_position, def.get_range(caster), def.use_wrap):
 		if not grid_system.is_in_bounds(pos):
 			continue
-		if game_manager.get_unit_at(pos, false) != null:
+		if ctx.is_tile_blocked(pos):
 			continue
 		tiles.append(pos)
 	return tiles
+
+## Para habilidades por dirección: dirección -> casillas que cubriría.
+func get_direction_tiles(caster: Unit, def: AbilityData) -> Dictionary:
+	var result := {}
+	for dir in DIRECTIONS:
+		var ctx := make_ability_context(caster, def)
+		ctx.direction = dir
+		result[dir] = ctx.get_area_tiles()
+	return result
+
+## A quién golpearía la habilidad en esa dirección.
+func get_victims_in_direction(caster: Unit, def: AbilityData, dir: Vector2i) -> Array[Unit]:
+	var ctx := make_ability_context(caster, def)
+	ctx.direction = dir
+	return ctx.find_victims()
+
+## Dirección cuya área contiene la casilla (ZERO si ninguna).
+func get_direction_at(caster: Unit, def: AbilityData, tile: Vector2i) -> Vector2i:
+	var tiles := get_direction_tiles(caster, def)
+	for dir in tiles:
+		if tile in tiles[dir]:
+			return dir
+	return Vector2i.ZERO

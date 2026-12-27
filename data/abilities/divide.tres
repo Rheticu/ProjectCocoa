@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3 uid="uid://bxudgpqusss85"]
+
+[ext_resource type="Script" uid="uid://cmcyjg3dx8ow" path="res://abilities/ability_effect.gd" id="1_w4x2d"]
+[ext_resource type="Script" uid="uid://mrk253rd7tyf" path="res://abilities/effects/divide_effect.gd" id="2_4wpy4"]
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="2_nds3k"]
+
+[sub_resource type="Resource" id="Resource_fg84l"]
+script = ExtResource("2_4wpy4")
+metadata/_custom_type_script = "uid://mrk253rd7tyf"
+
+[resource]
+script = ExtResource("2_nds3k")
+id = "DIVIDE"
+display_name = "Divide"
+min_caster_health = 40
+target_filter = 3
+range_source = 0
+target_layer = 2
+hits_only_visible = false
+target_needs_unit = false
+effects = Array[ExtResource("1_w4x2d")]([SubResource("Resource_fg84l")])
+metadata/_custom_type_script = "uid://bp8pwevlvkj7i"

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=6 format=3 uid="uid://cvqlyyw3enmpp"]
+
+[ext_resource type="Script" uid="uid://cmcyjg3dx8ow" path="res://abilities/ability_effect.gd" id="1_aw6ox"]
+[ext_resource type="Script" uid="uid://dw5uxs0xh801x" path="res://abilities/effects/summon_unit_effect.gd" id="2_4t6sr"]
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="2_uawsy"]
+[ext_resource type="Resource" uid="uid://bnba0kevdcm6i" path="res://data/units/dragon1_data.tres" id="3_uogko"]
+
+[sub_resource type="Resource" id="Resource_60uep"]
+script = ExtResource("2_4t6sr")
+unit_data = ExtResource("3_uogko")
+can_act_on_spawn = true
+metadata/_custom_type_script = "uid://dw5uxs0xh801x"
+
+[resource]
+script = ExtResource("2_uawsy")
+id = "SUMMON1"
+display_name = "Summon"
+mana_cost = 2
+target_filter = 3
+use_wrap = true
+target_layer = 1
+effects = Array[ExtResource("1_aw6ox")]([SubResource("Resource_60uep")])
+metadata/_custom_type_script = "uid://bp8pwevlvkj7i"

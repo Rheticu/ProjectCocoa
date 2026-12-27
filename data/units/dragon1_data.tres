@@ -1,11 +1,14 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=3 format=3 uid="uid://bnba0kevdcm6i"]
+[gd_resource type="Resource" script_class="UnitData" load_steps=5 format=3 uid="uid://bnba0kevdcm6i"]
 
 [ext_resource type="Script" uid="uid://vguawhqk205m" path="res://entities/unit_data.gd" id="1_ayw70"]
-[ext_resource type="Texture2D" uid="uid://d27pq47qbcest" path="res://art/units/Dragon/dragon2.png" id="2_ufyaw"]
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="1_mxl38"]
+[ext_resource type="Texture2D" uid="uid://cbff2wmh6a8mp" path="res://art/units/Dragon/dragon1/dragon1_blue.png" id="3_x6px2"]
+[ext_resource type="Texture2D" uid="uid://j7vero1ttgxw" path="res://art/units/Dragon/dragon1/dragon1_red.png" id="4_swfsv"]
 
 [resource]
 script = ExtResource("1_ayw70")
 unit_type = "Dragon"
-sprite_team1 = ExtResource("2_ufyaw")
-sprite_team2 = ExtResource("2_ufyaw")
+attack = 50
+sprite_team1 = ExtResource("3_x6px2")
+sprite_team2 = ExtResource("4_swfsv")
 metadata/_custom_type_script = "uid://vguawhqk205m"

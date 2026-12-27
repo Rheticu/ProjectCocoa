@@ -30,44 +30,8 @@ enum State {
 var state: State = State.IDLE
 ## Estados activos: id del estado -> turnos restantes.
 var statuses: Dictionary = {}
-
-# Propiedades de compatibilidad: el código viejo sigue usando estos nombres,
-# pero los datos viven en `statuses`. Se irán eliminando al migrar cada sistema.
-var marked_turns: int:
-	get: return get_status_turns("marked")
-	set(value): set_status_turns("marked", value)
-var marked2_turns: int:
-	get: return get_status_turns("marked_2")
-	set(value): set_status_turns("marked_2", value)
-var shield_turns: int:
-	get: return get_status_turns("shielded")
-	set(value): set_status_turns("shielded", value)
-var muddle_turns: int:
-	get: return get_status_turns("muddled")
-	set(value): set_status_turns("muddled", value)
-var boost_turns: int:
-	get: return get_status_turns("boosted")
-	set(value): set_status_turns("boosted", value)
-var shield2_source_turns: int:
-	get: return get_status_turns("shielded_2")
-	set(value): set_status_turns("shielded_2", value)
-var boost2_source_turns: int:
-	get: return get_status_turns("boosted_2")
-	set(value): set_status_turns("boosted_2", value)
-var muddle2_source_turns: int:
-	get: return get_status_turns("muddled_2")
-	set(value): set_status_turns("muddled_2", value)
 ## Estados recibidos por aura (se reconstruye en GameManager._recalculate_all_auras).
 var aura_statuses: Array[String] = []
-
-# Compatibilidad temporal (la IA todavía las lee). Solo lectura.
-var aura_muddled: bool:
-	get: return "muddled_2" in aura_statuses
-var aura_boosted: bool:
-	get: return "boosted_2" in aura_statuses
-var aura_shielded: bool:
-	get: return "shielded_2" in aura_statuses
-
 var _hp_preview_tween: Tween = null
 var is_loaded: bool = false
 var summon_attack_bonus: float = 0.0

@@ -128,65 +128,6 @@ func _handle_left_click() -> void:
 			_cancel()
 
 		Mode.TARGETING:
-			if _pending_ability == "VOLLEY":
-				var unit = selection_system.selected_unit
-				var range_tiles = grid_system.get_tiles_in_range(unit.grid_position, unit.attack_range, false)
-				if grid_pos in range_tiles:
-					var volley_tiles = ui_layer.get_volley_tiles(grid_pos)
-					var targets: Array[Unit] = []
-					for pos in volley_tiles:
-						var t = game_manager.get_unit_at(pos)
-						if t and t.team != unit.team and t.visible:
-							targets.append(t)
-					if not targets.is_empty():
-						var path = _pending_move_path.duplicate()
-						_pending_move_path.clear()
-						_pending_ability = ""
-						action_system.queue_action(SpecialAction.new(unit, "VOLLEY", targets, Vector2i.ZERO, path))
-						mode = Mode.IDLE
-						selection_system.deselect()
-				return
-			if _pending_ability == "THRUST":
-				var dir = ui_layer.get_thrust_direction_at(grid_pos)
-				if dir != Vector2i.ZERO:
-					var unit = selection_system.selected_unit
-					var targets: Array[Unit] = []
-					for i in range(1, 3):
-						var t = game_manager.get_unit_at(unit.grid_position + dir * i)
-						if t and t.team != unit.team and t.visible:
-							targets.append(t)
-					if targets.is_empty():
-						return
-					var path = _pending_move_path.duplicate()
-					_pending_move_path.clear()
-					_pending_ability = ""
-					action_system.queue_action(SpecialAction.new(unit, "THRUST", targets, dir, path))
-					mode = Mode.IDLE
-					selection_system.deselect()
-				return
-			if _pending_ability == "BASH":
-				var dir = ui_layer.get_bash_direction_at(grid_pos)
-				if dir != Vector2i.ZERO:
-					var unit = selection_system.selected_unit
-					var targets: Array[Unit] = []
-					for d in [-1, 0, 1]:
-						var pos: Vector2i
-						if dir == Vector2i.UP or dir == Vector2i.DOWN:
-							pos = unit.grid_position + dir + Vector2i(d, 0)
-						else:
-							pos = unit.grid_position + dir + Vector2i(0, d)
-						var t = game_manager.get_unit_at(pos)
-						if t and t.team != unit.team and t.visible:
-							targets.append(t)
-					if targets.is_empty():
-						return
-					var path = _pending_move_path.duplicate()
-					_pending_move_path.clear()
-					_pending_ability = ""
-					action_system.queue_action(SpecialAction.new(unit, "BASH", targets, dir, path))
-					mode = Mode.IDLE
-					selection_system.deselect()
-				return
 			var is_shade_ability = AbilityRegistry.has_ability(_pending_ability)
 			var target = game_manager.get_unit_at(grid_pos, game_manager.shade_view_enabled) if not is_shade_ability else game_manager.get_any_unit_at(grid_pos)
 			if target and target in selection_system.attack_targets:
@@ -202,26 +143,43 @@ func _handle_left_click() -> void:
 					_pending_ability = ""
 				mode = Mode.IDLE
 				selection_system.deselect()
-			if _pending_ability == "DIVIDE":
-				if grid_pos in ui_layer._divide_tiles:
-					var drone = selection_system.selected_unit as Drone
-					var path = _pending_move_path.duplicate()
-					_pending_move_path.clear()
+
+		Mode.SHADE_ABILITY:
+			var caster = selection_system.selected_unit
+			if caster == null:
+				return
+			var tile_def := AbilityRegistry.get_ability(_pending_ability)
+			if tile_def != null and tile_def.is_empty_tile_ability():
+				var valid_tiles = selection_system.get_valid_ability_tiles(caster, tile_def)
+				if grid_pos in valid_tiles:
+					var action := AbilityAction.new(caster, _pending_ability, null)
+					action.target_pos = grid_pos
 					_pending_ability = ""
-					action_system.queue_action(DivideAction.new(drone, grid_pos, path))
+					action_system.queue_action(action)
+					ui_layer.hide_ability_range()
 					mode = Mode.IDLE
 					selection_system.deselect()
 				return
-
-		Mode.SHADE_ABILITY:
-			var shade = selection_system.selected_unit as Shade
-			if not shade:
-				return
-			if _pending_ability in ["SUMMON1", "SUMMON2"]:
-				var valid_tiles = selection_system.get_valid_summon_tiles(shade)
-				if grid_pos in valid_tiles:
-					var action := AbilityAction.new(shade, _pending_ability, null)
+			if tile_def != null and tile_def.is_free_tile_ability():
+				var in_range = grid_system.get_tiles_in_range(caster.grid_position, tile_def.get_range(caster), tile_def.use_wrap)
+				if grid_pos in in_range and not selection_system.get_victims_at(caster, tile_def, grid_pos).is_empty():
+					var path = _pending_move_path.duplicate()
+					_pending_move_path.clear()
+					var action := AbilityAction.new(caster, _pending_ability, null, path)
 					action.target_pos = grid_pos
+					_pending_ability = ""
+					action_system.queue_action(action)
+					ui_layer.hide_ability_range()
+					mode = Mode.IDLE
+					selection_system.deselect()
+				return
+			if tile_def != null and tile_def.targeting == AbilityData.Targeting.DIRECTION:
+				var dir = selection_system.get_direction_at(caster, tile_def, grid_pos)
+				if dir != Vector2i.ZERO and not selection_system.get_victims_in_direction(caster, tile_def, dir).is_empty():
+					var path = _pending_move_path.duplicate()
+					_pending_move_path.clear()
+					var action := AbilityAction.new(caster, _pending_ability, null, path)
+					action.direction = dir
 					_pending_ability = ""
 					action_system.queue_action(action)
 					ui_layer.hide_ability_range()
@@ -232,7 +190,7 @@ func _handle_left_click() -> void:
 			if target and target in selection_system.attack_targets:
 				var path = _pending_move_path.duplicate()
 				_pending_move_path.clear()
-				action_system.queue_action(AbilityAction.new(shade, _pending_ability, target, path))
+				action_system.queue_action(AbilityAction.new(caster, _pending_ability, target, path))
 				_pending_ability = ""
 				mode = Mode.IDLE
 				selection_system.deselect()
@@ -319,32 +277,10 @@ func on_attack_pressed() -> void:
 func on_ability_pressed(ability: String) -> void:
 	ui_layer.move_range_overlay.clear()
 	_pending_ability = ability
-
-	match ability:
-		"THRUST":
-			ui_layer.show_thrust_options(selection_system.selected_unit)
-
-		"BASH":
-			ui_layer.show_bash_options(selection_system.selected_unit)
-
-		"VOLLEY":
-			ui_layer.show_volley_options(selection_system.selected_unit)
-
-		"DIVIDE":
-			var drone = selection_system.selected_unit as Drone
-			if drone:
-				ui_layer.show_divide_options(drone)
-			mode = Mode.TARGETING
-			return
-
-		_:
-			var shade = selection_system.selected_unit as Shade
-			if shade:
-				selection_system.show_ability_options(shade, ability)
-			mode = Mode.SHADE_ABILITY
-			return
-
-	mode = Mode.TARGETING
+	var caster = selection_system.selected_unit
+	if caster:
+		selection_system.show_ability_options(caster, ability)
+	mode = Mode.SHADE_ABILITY
 
 func on_move_confirmed() -> void:
 	var unit = selection_system.selected_unit

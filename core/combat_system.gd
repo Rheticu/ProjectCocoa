@@ -48,54 +48,6 @@ func execute_attack(attacker: Unit, target: Unit) -> void:
 	if attacker.check_death():
 		_handle_death(attacker)
 
-func execute_thrust(attacker: Unit, targets: Array[Unit]) -> void:
-	for target in targets:
-		if not is_instance_valid(target):
-			continue
-		if not target.visible:
-			continue
-		var damage = int(calculate_damage(attacker, target) * 0.8)
-		target.health -= damage
-		target.update_visual()
-		if not target.check_death():
-			unit_damaged.emit.call_deferred(target)
-		else:
-			_handle_death(target)
-	attacker.state = Unit.State.MOVED
-	attacker.update_visual()
-
-func execute_bash(attacker: Unit, targets: Array[Unit]) -> void:
-	for target in targets:
-		if not is_instance_valid(target):
-			continue
-		if not target.visible:
-			continue
-		var damage = int(calculate_damage(attacker, target) * 0.7)
-		target.health -= damage
-		target.update_visual()
-		if not target.check_death():
-			unit_damaged.emit.call_deferred(target)
-		else:
-			_handle_death(target)
-	attacker.state = Unit.State.MOVED
-	attacker.update_visual()
-
-func execute_volley(attacker: Unit, targets: Array[Unit]) -> void:
-	for target in targets:
-		if not is_instance_valid(target):
-			continue
-		if not target.visible:
-			continue
-		var damage = int(calculate_damage(attacker, target) * 0.6)
-		target.health -= damage
-		target.update_visual()
-		if not target.check_death():
-			unit_damaged.emit.call_deferred(target)
-		else:
-			_handle_death(target)
-	attacker.state = Unit.State.MOVED
-	attacker.update_visual()
-
 func calculate_damage(attacker: Unit, target: Unit) -> int:
 	var multiplier = _get_type_multiplier(attacker.get_effective_type(), target.get_effective_type())
 	var attack_mod = attacker.get_attack_multiplier()
@@ -117,10 +69,20 @@ func can_attack(attacker: Unit, target: Unit) -> bool:
 	var dist = grid_system.manhattan_distance(attacker.grid_position, target.grid_position, attacker.is_shade())
 	return dist <= attacker.attack_range
 
-func can_use_ability_on(caster: Unit, def: AbilityData, target: Unit) -> bool:
+## Requisitos de la habilidad que no dependen del objetivo: estado, maná y no haberse movido.
+func can_use_ability_now(caster: Unit, def: AbilityData) -> bool:
 	if caster.state == Unit.State.MOVED:
 		return false
-	if caster is Shade and (caster as Shade).mana < def.mana_cost:
+	if def.mana_cost > 0 and (not (caster is Shade) or (caster as Shade).mana < def.mana_cost):
+		return false
+	if not def.can_use_after_move and caster.grid_position != caster.original_position:
+		return false
+	if caster.health < def.min_caster_health:
+		return false
+	return true
+
+func can_use_ability_on(caster: Unit, def: AbilityData, target: Unit) -> bool:
+	if not can_use_ability_now(caster, def):
 		return false
 	var dist = grid_system.manhattan_distance(caster.grid_position, target.grid_position, def.use_wrap)
 	return dist <= def.get_range(caster)

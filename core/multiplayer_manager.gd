@@ -296,16 +296,20 @@ func _deserialize_action(d: Dictionary) -> BaseAction:
 		BaseAction.Type.ABILITY:
 			var actor  = game_manager.get_unit_by_id(d["actor_id"])
 			if not actor: return null
-			var shade = actor as Shade
-			if not shade: return null
 			var target: Unit = null
 			var tid = d.get("target_id", -1)
 			if tid != -1:
 				target = game_manager.get_unit_by_id(tid)
 				if not target: return null
-			var ability_action = AbilityAction.new(shade, d["ability"], target, _unpack_path(d))
+			var ability_action = AbilityAction.new(actor, d["ability"], target, _unpack_path(d))
 			ability_action.target_pos = Vector2i(d.get("target_pos_x", -1), d.get("target_pos_y", -1))
 			ability_action.new_unit_id = d.get("new_unit_id", -1)
+			ability_action.direction = Vector2i(d.get("dir_x", 0), d.get("dir_y", 0))
+			ability_action.ambush_id = int(d.get("ambush_id", -1))
+			if d.has("victim_ids"):
+				for vid in d["victim_ids"]:
+					ability_action.victim_ids.append(int(vid))
+				ability_action.victims_resolved = true
 			return ability_action
 
 		BaseAction.Type.CAPTURE:
@@ -337,23 +341,6 @@ func _deserialize_action(d: Dictionary) -> BaseAction:
 			var produce = ProduceAction.new(building, unit_data, d["cost"], d["team"])
 			produce.unit_id = d.get("unit_id", -1)
 			return produce
-
-		BaseAction.Type.SPECIAL:
-			var actor = game_manager.get_unit_by_id(d["actor_id"])
-			if not actor: return null
-			var targets: Array[Unit] = []
-			for tid in d.get("target_ids", []):
-				var t = game_manager.get_unit_by_id(tid)
-				if t: targets.append(t)
-			var dir = Vector2i(d.get("dir_x", 0), d.get("dir_y", 0))
-			return SpecialAction.new(actor, d["ability_type"], targets, dir, _unpack_path(d))
-
-		BaseAction.Type.DIVIDE:
-			var actor = game_manager.get_unit_by_id(d["actor_id"])
-			if not actor: return null
-			var div_action = DivideAction.new(actor as Drone, Vector2i(d["target_x"], d["target_y"]), _unpack_path(d))
-			div_action.new_unit_id = d.get("new_unit_id", -1)
-			return div_action
 
 		BaseAction.Type.END_TURN:
 			return EndTurnAction.new(d["team"])

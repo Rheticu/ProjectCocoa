@@ -7,6 +7,12 @@ var target_pos: Vector2i = Vector2i(-1, -1)
 var new_unit_id: int = -1
 var move_path: Array[Vector2i] = []
 var is_wrapped: bool = false
+var direction: Vector2i = Vector2i.ZERO
+## Ids de las unidades alcanzadas; los decide quien usa la habilidad.
+var victim_ids: Array[int] = []
+var victims_resolved: bool = false
+## Id del enemigo oculto que provocó una emboscada (-1 = ninguno).
+var ambush_id: int = -1
 
 func _init(p_actor: Unit, p_ability: String, p_target: Unit,
 		p_path: Array[Vector2i] = [], p_wrapped: bool = false) -> void:
@@ -35,4 +41,8 @@ func to_dict() -> Dictionary:
 		"path_x": path_x,
 		"path_y": path_y,
 		"is_wrapped": is_wrapped,
+		"dir_x": direction.x,
+		"dir_y": direction.y,
+		"victim_ids": victim_ids,
+		"ambush_id": ambush_id,
 	}

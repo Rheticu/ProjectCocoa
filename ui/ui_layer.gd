@@ -8,14 +8,8 @@ extends CanvasLayer
 @onready var cursor_highlight: TileMapLayer    = $"../CursorHighlight"
 @onready var movement_arrow: Line2D            = $"../MovementArrow"
 var arrow_head: Line2D
-var _thrust_overlays: Dictionary = {}
-var _current_thrust_direction: Vector2i = Vector2i.ZERO
-var _bash_overlays: Dictionary = {}
-var _current_bash_direction: Vector2i = Vector2i.ZERO
-var _volley_center: Vector2i = Vector2i(-1,-1)
 var _ability_hover_center: Vector2i = Vector2i(-1, -1)
-var _divide_tiles: Array[Vector2i] = []
-var _divide_hover_tile: Vector2i = Vector2i(-999, -999)
+var _tile_hover_cache: Vector2i = Vector2i(-999, -999)
 var _cursor_path: Array[Vector2i] = []
 var _is_tracing: bool = false
 var _saved_move_path: Array[Vector2i] = []
@@ -43,7 +37,7 @@ var _atk_cache_pos: Vector2i = Vector2i(-999, -999)
 
 var _current_building: Building = null
 var _ambush_activated: bool = false
-var _current_ability_shade: Shade = null
+var _current_ability_shade: Unit = null
 var _current_ability_is_hostile: bool = true
 var _movement_tween: Tween = null
 
@@ -87,16 +81,9 @@ func show_action_menu(unit: Unit) -> void:
 	var has_targets = selection_system.has_attack_targets(unit)
 	if unit.unit_type == "Cannon":
 		has_targets = has_targets and unit.grid_position == unit.original_position
-	var has_thrust_targets = selection_system.has_thrust_targets(unit)
-	var has_bash_targets = selection_system.has_bash_targets(unit)
-	var has_volley_targets = selection_system.has_volley_targets(unit) and unit.grid_position == unit.original_position
-	var has_mark_targets = false
-	var has_scorch_targets = false
-	var has_shield_targets = false
-	var has_muddle_targets = false
-	var has_boost_targets = false
 	var can_load = false
 	var can_unload = false
+	var usable_abilities: Dictionary = {}
 	if unit is TransportUnit:
 		if unit.ambushed == true:
 			return
@@ -104,19 +91,9 @@ func show_action_menu(unit: Unit) -> void:
 	if unit.unit_type in ["Sword", "Archer", "Spear"]:
 		var transport = _get_adjacent_transport(unit)
 		can_load = transport != null
-	if unit.is_shade():
-		var shade = unit as Shade
-		if shade.mana >= 2:
-			has_mark_targets = selection_system.has_ability_targets(shade, "MARK")
-			has_scorch_targets = selection_system.has_ability_targets(shade, "SCORCH")
-			has_shield_targets = selection_system.has_ability_targets(shade, "SHIELD")
-			has_muddle_targets = selection_system.has_ability_targets(shade, "MUDDLE")
-			has_boost_targets = selection_system.has_ability_targets(shade, "BOOST")
-	action_menu.show_for_unit(
-		unit, building, has_targets, has_thrust_targets, has_bash_targets,
-		has_volley_targets, has_mark_targets, has_scorch_targets,
-		has_shield_targets, has_muddle_targets, has_boost_targets, can_load, can_unload
-	)
+	for def in unit.get_abilities():
+		usable_abilities[def.id] = selection_system.has_ability_targets(unit, def.id)
+	action_menu.show_for_unit(unit, building, has_targets, usable_abilities, can_load, can_unload)
 	action_menu.modulate.a = 0.0  # invisible hasta colocarlo (evita un parpadeo en la posición anterior)
 	action_menu.visible = true
 	await get_tree().process_frame
@@ -173,29 +150,39 @@ func _is_hostile_ability(ability: String) -> bool:
 	var def := AbilityRegistry.get_ability(ability)
 	return def != null and def.target_filter == AbilityData.TargetFilter.ENEMY
 
+func _is_tile_ability(ability: String) -> bool:
+	var def := AbilityRegistry.get_ability(ability)
+	return def != null and def.target_filter == AbilityData.TargetFilter.EMPTY_TILE
+
 func _on_ability_targets_shown(targets: Array[Unit]) -> void:
 	move_range_overlay.clear()
 	selection_system.attack_targets = targets
-	var shade = selection_system.selected_unit as Shade
-	if shade:
-		show_ability_range(shade, _is_hostile_ability(input_controller._pending_ability))
+	var caster = selection_system.selected_unit
+	if caster:
+		show_ability_range(caster, _is_hostile_ability(input_controller._pending_ability))
 
-func show_ability_range(shade: Shade, is_hostile: bool) -> void:
+func show_ability_range(shade: Unit, is_hostile: bool) -> void:
 	_current_ability_shade = shade
 	_current_ability_is_hostile = is_hostile
 	_ability_hover_center = Vector2i(-1, -1)
 	attack_range_overlay.clear()
-	if input_controller._pending_ability in ["SUMMON1", "SUMMON2"]:
-		var tiles = selection_system.get_valid_summon_tiles(shade)
+	var def := AbilityRegistry.get_ability(input_controller._pending_ability)
+	if def != null and def.target_filter == AbilityData.TargetFilter.EMPTY_TILE:
+		var tiles = selection_system.get_valid_ability_tiles(shade, def)
 		_summon_tiles = tiles
-		_divide_hover_tile = Vector2i(-999, -999)
+		_tile_hover_cache = Vector2i(-999, -999)
 		for pos in tiles:
 			attack_range_overlay.set_cell(pos, 2, Vector2i(0, 0))
+	elif def != null and def.targeting == AbilityData.Targeting.DIRECTION:
+		var by_dir = selection_system.get_direction_tiles(shade, def)
+		var dir_source := 0 if is_hostile else 2
+		for dir in by_dir:
+			for pos in by_dir[dir]:
+				attack_range_overlay.set_cell(pos, dir_source, Vector2i(0, 0))
 	else:
-		var def := AbilityRegistry.get_ability(input_controller._pending_ability)
 		var range_val: int = def.get_range(shade) if def != null else shade.ability_range
-		var wrap: bool = def.use_wrap if def != null else false
-		var tiles = grid_system.get_tiles_in_range(shade.grid_position, range_val, wrap)
+		var use_wrap: bool = def.use_wrap if def != null else false
+		var tiles = grid_system.get_tiles_in_range(shade.grid_position, range_val, use_wrap)
 		var source_id = 0 if is_hostile else 2
 		for pos in tiles:
 			attack_range_overlay.set_cell(pos, source_id, Vector2i(0, 0))
@@ -290,72 +277,6 @@ func _clear_target_highlights() -> void:
 	for unit in game_manager.all_units:
 		unit.update_visual()
 
-func show_thrust_options(unit: Unit) -> void:
-	attack_range_overlay.clear()
-	_thrust_overlays.clear()
-
-	for dir in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-		var tiles: Array[Vector2i] = []
-		for i in range(1, 3):
-			tiles.append(unit.grid_position + dir * i)
-		_thrust_overlays[dir] = tiles
-		for pos in tiles:
-			attack_range_overlay.set_cell(pos, 0, Vector2i(0, 0))
-
-func hide_thrust_options() -> void:
-	attack_range_overlay.clear()
-	_thrust_overlays.clear()
-
-	_current_thrust_direction = Vector2i.ZERO
-
-func get_thrust_direction_at(grid_pos: Vector2i) -> Vector2i:
-	for dir in _thrust_overlays:
-		if grid_pos in _thrust_overlays[dir]:
-			return dir
-	return Vector2i.ZERO
-
-func show_bash_options(unit: Unit) -> void:
-	attack_range_overlay.clear()
-	_bash_overlays.clear()
-	for dir in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-		var tiles: Array[Vector2i] = []
-		for d in [-1, 0, 1]:
-			if dir == Vector2i.UP or dir == Vector2i.DOWN:
-				tiles.append(unit.grid_position + dir + Vector2i(d, 0))
-			else:
-				tiles.append(unit.grid_position + dir + Vector2i(0, d))
-		_bash_overlays[dir] = tiles
-		for pos in tiles:
-			attack_range_overlay.set_cell(pos, 0, Vector2i(0, 0))
-
-func hide_bash_options() -> void:
-	attack_range_overlay.clear()
-	_bash_overlays.clear()
-	_current_bash_direction = Vector2i.ZERO
-
-func get_bash_direction_at(grid_pos: Vector2i) -> Vector2i:
-	for dir in _bash_overlays:
-		if grid_pos in _bash_overlays[dir]:
-			return dir
-	return Vector2i.ZERO
-
-func show_volley_options(unit: Unit) -> void:
-	attack_range_overlay.clear()
-	var tiles = grid_system.get_tiles_in_range(unit.grid_position, unit.attack_range, false)
-	for pos in tiles:
-		if pos != unit.grid_position:
-			attack_range_overlay.set_cell(pos, 0, Vector2i(0, 0))
-
-func hide_volley_options() -> void:
-	attack_range_overlay.clear()
-	_volley_center = Vector2i(-1, -1)
-
-func get_volley_tiles(center: Vector2i) -> Array[Vector2i]:
-	var tiles: Array[Vector2i] = []
-	for dir in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-		tiles.append(center + dir)
-	return tiles
-
 func _on_shade_view_toggled(enabled: bool) -> void:
 	if enabled:
 		move_range_overlay.z_index = 6
@@ -376,19 +297,6 @@ func _on_shade_view_toggled(enabled: bool) -> void:
 		show_ability_range(_current_ability_shade, _current_ability_is_hostile)
 
 	fog_system.update_shade_view(enabled, game_manager.local_player_id)
-
-func show_divide_options(drone: Drone) -> void:
-	attack_range_overlay.clear()
-	_divide_tiles.clear()
-	_divide_hover_tile = Vector2i(-999, -999)
-
-	var dirs = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
-
-	for dir in dirs:
-		var pos = drone.grid_position + dir
-		if grid_system.is_in_bounds(pos) and game_manager.get_unit_at(pos, true) == null:
-			attack_range_overlay.set_cell(pos, 0, Vector2i(0, 0))
-			_divide_tiles.append(pos)
 
 func show_unload_options(transport: TransportUnit) -> void:
 	move_range_overlay.clear()
@@ -562,7 +470,7 @@ func _process(_delta: float) -> void:
 
 		if input_controller.mode == InputController.Mode.TARGETING:
 			var ability = input_controller._pending_ability
-			if ability not in ["THRUST", "BASH", "VOLLEY"]:
+			if not AbilityRegistry.has_ability(ability):
 				var hovered_target: Unit = null
 				for target in selection_system.attack_targets:
 					if target.grid_position == grid_pos:
@@ -585,14 +493,43 @@ func _process(_delta: float) -> void:
 			var ability = input_controller._pending_ability
 			var attacker = selection_system.selected_unit
 			var is_hostile = _is_hostile_ability(ability)
-			if ability in ["SUMMON1", "SUMMON2"]:
-				if grid_pos != _divide_hover_tile:
-					_divide_hover_tile = grid_pos
+			if _is_tile_ability(ability):
+				if grid_pos != _tile_hover_cache:
+					_tile_hover_cache = grid_pos
 					attack_range_overlay.clear()
 					for pos in _summon_tiles:
 						attack_range_overlay.set_cell(pos, 2, Vector2i(0, 0))
 					if grid_pos in _summon_tiles:
 						attack_range_overlay.set_cell(grid_pos, 0, Vector2i(0, 0))
+			elif AbilityRegistry.has_ability(ability) and AbilityRegistry.get_ability(ability).targeting == AbilityData.Targeting.DIRECTION:
+				if grid_pos != _ability_hover_center:
+					_ability_hover_center = grid_pos
+					hide_damage_preview()
+					_current_preview_target = null
+					for unit in game_manager.all_units:
+						unit.update_visual()
+					attack_range_overlay.clear()
+					var def := AbilityRegistry.get_ability(ability)
+					var by_dir = selection_system.get_direction_tiles(attacker, def)
+					var range_source := 0 if is_hostile else 2
+					for d in by_dir:
+						for pos in by_dir[d]:
+							attack_range_overlay.set_cell(pos, range_source, Vector2i(0, 0))
+					var dir = selection_system.get_direction_at(attacker, def, grid_pos)
+					if dir != Vector2i.ZERO:
+						for pos in by_dir[dir]:
+							attack_range_overlay.set_cell(pos, 1, Vector2i(0, 0))
+						var element_active = selection_system.make_ability_context(attacker, def).is_element_active()
+						var tint := Color(2, 0.5, 0.5) if is_hostile else Color(0.5, 2, 0.5)
+						for victim in selection_system.get_victims_in_direction(attacker, def, dir):
+							victim.get_node("Sprite2D").modulate = tint
+							var preview := -1
+							for effect in def.effects:
+								preview = effect.preview_damage(attacker, victim, element_active, combat_system)
+								if preview >= 0:
+									break
+							if preview >= 0:
+								show_damage_preview(attacker, victim, 1.0, true, preview)
 			elif AbilityRegistry.has_ability(ability):
 				if grid_pos != _ability_hover_center:
 					_ability_hover_center = grid_pos
@@ -615,11 +552,6 @@ func _process(_delta: float) -> void:
 							area_tiles.append(area_pos)
 						for pos in area_tiles:
 							attack_range_overlay.set_cell(pos, 1, Vector2i(0, 0))
-						var damage_effect: DamageEffect = null
-						for effect in def.effects:
-							if effect is DamageEffect:
-								damage_effect = effect as DamageEffect
-								break
 						var ctx := AbilityContext.new()
 						ctx.caster = attacker
 						ctx.game_manager = game_manager
@@ -633,8 +565,13 @@ func _process(_delta: float) -> void:
 							if not selection_system._ability_target_matches(def, attacker, t):
 								continue
 							t.get_node("Sprite2D").modulate = tint
-							if damage_effect != null:
-								show_damage_preview(attacker, t, 1.0, true, damage_effect.calculate_damage(attacker, t, element_active))
+							var preview := -1
+							for effect in def.effects:
+								preview = effect.preview_damage(attacker, t, element_active, combat_system)
+								if preview >= 0:
+									break
+							if preview >= 0:
+								show_damage_preview(attacker, t, 1.0, true, preview)
 							if first_target == null:
 								first_target = t
 						_current_preview_target = first_target
@@ -647,88 +584,6 @@ func _process(_delta: float) -> void:
 				if _current_preview_target != null:
 					_current_preview_target = null
 					hide_damage_preview()
-
-	if input_controller.mode == InputController.Mode.TARGETING and input_controller._pending_ability == "THRUST":
-		var dir = get_thrust_direction_at(grid_pos)
-		if dir != _current_thrust_direction:
-			_current_thrust_direction = dir
-			hide_damage_preview()
-			_current_preview_target = null
-			for unit in game_manager.all_units:
-				unit.update_visual()
-			for d in _thrust_overlays:
-				for pos in _thrust_overlays[d]:
-					attack_range_overlay.set_cell(pos, 0, Vector2i(0, 0))
-			if dir != Vector2i.ZERO:
-				for pos in _thrust_overlays[dir]:
-					attack_range_overlay.set_cell(pos, 1, Vector2i(0, 0))
-				var actor = selection_system.selected_unit
-				if actor:
-					for i in range(1, 3):
-						var t = game_manager.get_unit_at(actor.grid_position + dir * i)
-						if t and t.team != actor.team:
-							t.get_node("Sprite2D").modulate = Color(2, 0.5, 0.5)
-							show_damage_preview(actor, t, 0.8, true)
-
-	if input_controller.mode == InputController.Mode.TARGETING and input_controller._pending_ability == "BASH":
-		var dir = get_bash_direction_at(grid_pos)
-		if dir != _current_bash_direction:
-			_current_bash_direction = dir
-			hide_damage_preview()
-			_current_preview_target = null
-			for unit in game_manager.all_units:
-				unit.update_visual()
-			for d in _bash_overlays:
-				for pos in _bash_overlays[d]:
-					attack_range_overlay.set_cell(pos, 0, Vector2i(0, 0))
-			if dir != Vector2i.ZERO:
-				for pos in _bash_overlays[dir]:
-					attack_range_overlay.set_cell(pos, 1, Vector2i(0, 0))
-				var actor = selection_system.selected_unit
-				if actor:
-					for d in [-1, 0, 1]:
-						var pos: Vector2i
-						if dir == Vector2i.UP or dir == Vector2i.DOWN:
-							pos = actor.grid_position + dir + Vector2i(d, 0)
-						else:
-							pos = actor.grid_position + dir + Vector2i(0, d)
-						var t = game_manager.get_unit_at(pos)
-						if t and t.team != actor.team:
-							t.get_node("Sprite2D").modulate = Color(2, 0.5, 0.5)
-							show_damage_preview(actor, t, 0.7, true)
-
-	if input_controller.mode == InputController.Mode.TARGETING and input_controller._pending_ability == "VOLLEY":
-		if grid_pos != _volley_center:
-			_volley_center = grid_pos
-			hide_damage_preview()
-			_current_preview_target = null
-			var unit = selection_system.selected_unit
-			if unit:
-				attack_range_overlay.clear()
-				var range_tiles = grid_system.get_tiles_in_range(unit.grid_position, unit.attack_range, false)
-				for pos in range_tiles:
-					if pos != unit.grid_position:
-						attack_range_overlay.set_cell(pos, 0, Vector2i(0, 0))
-				if grid_pos in range_tiles:
-					for pos in get_volley_tiles(grid_pos):
-						attack_range_overlay.set_cell(pos, 1, Vector2i(0, 0))
-			for unit2 in game_manager.all_units:
-				unit2.update_visual()
-			if grid_pos in grid_system.get_tiles_in_range(selection_system.selected_unit.grid_position, selection_system.selected_unit.attack_range, false):
-				for pos in get_volley_tiles(grid_pos):
-					var t = game_manager.get_unit_at(pos)
-					if t and t.team != selection_system.selected_unit.team and t.visible:
-						t.get_node("Sprite2D").modulate = Color(2, 0.5, 0.5)
-						show_damage_preview(selection_system.selected_unit, t, 0.6, true)
-
-	if input_controller.mode == InputController.Mode.TARGETING and input_controller._pending_ability == "DIVIDE":
-		if grid_pos != _divide_hover_tile:
-			_divide_hover_tile = grid_pos
-			attack_range_overlay.clear()
-			for pos in _divide_tiles:
-				attack_range_overlay.set_cell(pos, 0, Vector2i(0, 0))
-			if grid_pos in _divide_tiles:
-				attack_range_overlay.set_cell(grid_pos, 1, Vector2i(0, 0))
 
 func _update_movement_arrow(cursor_pos: Vector2i) -> void:
 	if input_controller._locked:
@@ -779,7 +634,6 @@ func _update_movement_arrow(cursor_pos: Vector2i) -> void:
 		else:
 			# No adyacente — salto del mouse, usar A*
 			_cursor_path = selection_system.get_movement_path_to(cursor_pos)
-
 
 	for i in range(1, _cursor_path.size()):
 		if abs(_cursor_path[i].x - _cursor_path[i-1].x) > 1:

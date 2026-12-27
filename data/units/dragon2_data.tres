@@ -1,11 +1,14 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=3 format=3 uid="uid://bswxkspycyvil"]
+[gd_resource type="Resource" script_class="UnitData" load_steps=5 format=3 uid="uid://bswxkspycyvil"]
 
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="1_3d7lq"]
 [ext_resource type="Script" uid="uid://vguawhqk205m" path="res://entities/unit_data.gd" id="1_ypoko"]
-[ext_resource type="Texture2D" uid="uid://brlxgwfbskfn8" path="res://art/units/Dragon/dragon3.png" id="2_ypoko"]
+[ext_resource type="Texture2D" uid="uid://c2rqaurflgts" path="res://art/units/Dragon/dragon2/dragon2_blue.png" id="3_sanit"]
+[ext_resource type="Texture2D" uid="uid://csk64xvfc54iv" path="res://art/units/Dragon/dragon2/dragon2_red.png" id="4_monwg"]
 
 [resource]
 script = ExtResource("1_ypoko")
 unit_type = "Dragon"
-sprite_team1 = ExtResource("2_ypoko")
-sprite_team2 = ExtResource("2_ypoko")
+attack = 70
+sprite_team1 = ExtResource("3_sanit")
+sprite_team2 = ExtResource("4_monwg")
 metadata/_custom_type_script = "uid://vguawhqk205m"

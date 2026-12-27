@@ -8,8 +8,6 @@ enum Type {
 	CAPTURE,
 	PRODUCE,
 	END_TURN,
-	SPECIAL,
-	DIVIDE,
 	LOAD,
 	UNLOAD
 }

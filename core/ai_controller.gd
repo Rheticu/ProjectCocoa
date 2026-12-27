@@ -22,7 +22,6 @@ const ENGAGE_RADIUS: int = 8
 const HQ_ALERT_MARGIN: int = 2     # un enemigo a (movimiento + 2) casillas del HQ es amenaza
 const HQ_DEFEND_RADIUS: int = 10   # solo responden unidades libres a esta distancia del HQ
 const SPECIAL_BY_TYPE: Dictionary = {"Sword": "THRUST", "Spear": "BASH", "Archer": "VOLLEY"}
-const SPECIAL_FACTORS: Dictionary = {"THRUST": 0.8, "BASH": 0.7, "VOLLEY": 0.6}
 const SPECIAL_MIN_MATCHUP: float = -0.5
 const MIN_SPECIAL_SCORE: float = 150.0
 const AI_GROUND_TYPES: Array[String] = ["Sword", "Archer", "Spear", "Cannon", "Dragon"]
@@ -576,9 +575,9 @@ func _get_buff_candidates(shade: Shade, ability: String) -> Array[Unit]:
 	var result: Array[Unit] = []
 	if ability == "MUDDLE" or ability == "MARK":
 		for e in _get_ability_enemy_targets():
-			if ability == "MUDDLE" and (e.muddle_turns > 0 or e.aura_muddled):
+			if ability == "MUDDLE" and e.get_attack_multiplier() < 1.0:
 				continue
-			if ability == "MARK" and e.marked_turns > 0:
+			if ability == "MARK" and e.is_revealed_to_enemies():
 				continue
 			result.append(e)
 		return result
@@ -586,7 +585,7 @@ func _get_buff_candidates(shade: Shade, ability: String) -> Array[Unit]:
 		if u.team != team or u == shade or u.is_loaded:
 			continue
 		if ability == "BOOST":
-			if u.state != Unit.State.IDLE or u.boost_turns > 0 or u.aura_boosted:
+			if u.state != Unit.State.IDLE or u.get_attack_multiplier() > 1.0:
 				continue
 			# Una unidad capturando no ataca ese turno, el buff se desperdiciaría
 			if not u.is_shade():
@@ -594,7 +593,7 @@ func _get_buff_candidates(shade: Shade, ability: String) -> Array[Unit]:
 				if b != null and b.team != team:
 					continue
 		elif ability == "SHIELD":
-			if u.shield_turns > 0 or u.aura_shielded:
+			if u.get_defense_multiplier() > 1.0:
 				continue
 		result.append(u)
 	return result
@@ -857,7 +856,7 @@ func _find_best_special(unit: Unit) -> Dictionary:
 				hit.append(enemy)
 				if _matchup(unit, enemy) < SPECIAL_MIN_MATCHUP:
 					continue
-				var dmg: int = int(combat_system.calculate_damage(unit, enemy) * SPECIAL_FACTORS[ability])
+				var dmg: int = int(combat_system.calculate_damage(unit, enemy) * _special_factor(ability))
 				if dmg <= 0:
 					continue
 				var cost: float = float(enemy.data.cost) if enemy.data else 1000.0
@@ -873,8 +872,17 @@ func _find_best_special(unit: Unit) -> Dictionary:
 				adjusted -= PRODUCER_TILE_PENALTY
 			if adjusted > best_adjusted:
 				best_adjusted = adjusted
-				best = {"ability": ability, "tile": tile, "dir": option["dir"], "targets": hit, "score": score}
+				best = {"ability": ability, "tile": tile, "dir": option["dir"], "center": option.get("center", Vector2i(-1, -1)), "targets": hit, "score": score}
 	return best
+
+## Factor de daño de la habilidad, leído de su .tres.
+func _special_factor(ability: String) -> float:
+	var def := AbilityRegistry.get_ability(ability)
+	if def != null:
+		for effect in def.effects:
+			if effect is WeaponDamageEffect:
+				return (effect as WeaponDamageEffect).damage_factor
+	return 1.0
 
 func _execute_special(unit: Unit, best: Dictionary) -> bool:
 	var ability: String = best["ability"]
@@ -896,7 +904,10 @@ func _execute_special(unit: Unit, best: Dictionary) -> bool:
 	if targets.is_empty():
 		return true
 	print("  %s %s: %s desde %s dir %s -> %s (valor %.0f)" % [unit.unit_type, unit.unit_id, ability, tile, best["dir"], names, best["score"]])
-	await action_system.execute_remote(SpecialAction.new(unit, ability, targets, best["dir"]))
+	var special_action := AbilityAction.new(unit, ability, null)
+	special_action.direction = best["dir"]
+	special_action.target_pos = best["center"]
+	await action_system.execute_remote(special_action)
 	await get_tree().create_timer(0.5).timeout
 	var after: Array[String] = []
 	for t in targets:
@@ -978,7 +989,8 @@ func _try_divide(unit: Unit, target: Vector2i) -> void:
 	if best_tile == Vector2i(-1, -1):
 		return
 	var hp_before: int = drone.health
-	var action := DivideAction.new(drone, best_tile)
+	var action := AbilityAction.new(drone, "DIVIDE", null)
+	action.target_pos = best_tile
 	action.new_unit_id = _new_unit_id()  # en acciones remotas el ActionSystem no lo genera
 	print("  Drone %s: DIVIDE desde %s hacia %s (HP %d -> 2 x %d)" % [drone.unit_id, drone.grid_position, best_tile, hp_before, int(hp_before * 0.4)])
 	await action_system.execute_remote(action)

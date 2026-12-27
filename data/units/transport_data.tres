@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=4 format=3 uid="uid://jcfm7cnx35lp"]
+[gd_resource type="Resource" script_class="UnitData" load_steps=5 format=3 uid="uid://jcfm7cnx35lp"]
 
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="1_tv3jr"]
 [ext_resource type="Script" uid="uid://vguawhqk205m" path="res://entities/unit_data.gd" id="1_u12du"]
 [ext_resource type="Texture2D" uid="uid://bd2esgwqsrs1j" path="res://art/units/Transport/Transport_Blue.png" id="2_si74n"]
 [ext_resource type="Texture2D" uid="uid://s7iht3ylqgwn" path="res://art/units/Transport/Transport_Red.png" id="3_tv3jr"]

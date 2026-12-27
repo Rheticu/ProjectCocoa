@@ -10,12 +10,11 @@
 [resource]
 script = ExtResource("1_17qb2")
 unit_type = "Shade"
-vision_range = 3
 attack = 50
 ability_range = 3
 is_shade = true
 shade_element = "FIRE"
-cost = 9000
+cost = 8000
 sprite_team1 = ExtResource("2_fvahq")
 sprite_team2 = ExtResource("3_ckqil")
 abilities = Array[ExtResource("1_mhpoe")]([ExtResource("2_5lcjl"), ExtResource("3_s6n0q")])

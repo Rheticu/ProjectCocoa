@@ -48,8 +48,6 @@ func _validate(action: BaseAction) -> bool:
 		BaseAction.Type.ABILITY:  return _validate_ability(action as AbilityAction)
 		BaseAction.Type.CAPTURE:  return _validate_capture(action as CaptureAction)
 		BaseAction.Type.PRODUCE:  return _validate_produce(action as ProduceAction)
-		BaseAction.Type.SPECIAL: return _validate_special(action as SpecialAction)
-		BaseAction.Type.DIVIDE: return _validate_divide(action as DivideAction)
 		BaseAction.Type.END_TURN: return true
 		BaseAction.Type.LOAD:   return _validate_load(action as LoadAction)
 		BaseAction.Type.UNLOAD: return _validate_unload(action as UnloadAction)
@@ -79,24 +77,6 @@ func _validate_attack(action: AttackAction) -> bool:
 		return false
 	return true
 
-func _validate_ability(action: AbilityAction) -> bool:
-	var shade = action.actor as Shade
-	if not shade:
-		action_rejected.emit("No es un Shade")
-		return false
-	if action.ability in ["SUMMON1", "SUMMON2"]:
-		return _validate_summon(action)
-	var def := AbilityRegistry.get_ability(action.ability)
-	if def == null:
-		action_rejected.emit("Habilidad desconocida: %s" % action.ability)
-		return false
-	if shade.mana < def.mana_cost:
-		action_rejected.emit("Maná insuficiente")
-		return false
-	if not combat_system.can_use_ability_on(shade, def, action.target):
-		action_rejected.emit("No puede usar habilidad")
-		return false
-	return true
 
 func _validate_capture(action: CaptureAction) -> bool:
 	if action.building.team == action.team:
@@ -126,8 +106,6 @@ func _execute(action: BaseAction) -> void:
 		BaseAction.Type.CAPTURE: await _execute_capture(action as CaptureAction)
 		BaseAction.Type.PRODUCE:  _execute_produce(action as ProduceAction)
 		BaseAction.Type.END_TURN: _execute_end_turn(action as EndTurnAction)
-		BaseAction.Type.SPECIAL: await _execute_special(action as SpecialAction)
-		BaseAction.Type.DIVIDE: await _execute_divide(action as DivideAction)
 		BaseAction.Type.LOAD:   _execute_load(action as LoadAction)
 		BaseAction.Type.UNLOAD: await _execute_unload(action as UnloadAction)
 	_is_executing = false
@@ -166,9 +144,6 @@ func _execute_ability(action: AbilityAction) -> void:
 		if action.actor.grid_position != destination:
 			var move = MoveAction.new(action.actor, action.move_path)
 			await _execute_move(move)
-	if action.ability in ["SUMMON1", "SUMMON2"]:
-		_execute_summon(action)
-		return
 	var def := AbilityRegistry.get_ability(action.ability)
 	if def == null:
 		push_error("Habilidad desconocida: %s" % action.ability)
@@ -176,18 +151,40 @@ func _execute_ability(action: AbilityAction) -> void:
 	_execute_ability_data(action, def)
 
 func _execute_ability_data(action: AbilityAction, def: AbilityData) -> void:
-	var shade := action.actor as Shade
-	shade.mana -= def.mana_cost
+	var ctx := _make_context(action, def)
 
-	var ctx := AbilityContext.new()
-	ctx.caster = action.actor
-	ctx.ability = def
-	ctx.target = action.target
-	ctx.target_pos = action.target_pos
-	ctx.game_manager = game_manager
-	ctx.combat_system = combat_system
-	ctx.grid_system = grid_system
-	ctx.fog_system = fog_system
+	# Casilla "vacía" que en realidad ocultaba a un enemigo: emboscada.
+	if not action.victims_resolved and def.is_empty_tile_ability():
+		var found = ctx.find_hidden_blocker(action.target_pos)
+		action.ambush_id = found.unit_id if found != null else -1
+	if action.ambush_id != -1:
+		var hidden_unit = game_manager.get_unit_by_id(action.ambush_id)
+		if hidden_unit != null:
+			_trigger_ability_ambush(action.actor, hidden_unit, action.target_pos)
+		return
+
+	var shade := action.actor as Shade
+	if shade != null:
+		shade.mana -= def.mana_cost
+
+	for effect in def.effects:
+		if effect.needs_new_unit_id():
+			if not _executing_remote:
+				action.new_unit_id = _generate_unit_id()
+			ctx.extra["new_unit_id"] = action.new_unit_id
+			break
+
+	if action.victims_resolved:
+		for id in action.victim_ids:
+			var victim = game_manager.get_unit_by_id(id)
+			if victim != null:
+				ctx.victims.append(victim)
+	else:
+		ctx.victims = ctx.find_victims()
+		action.victim_ids.clear()
+		for victim in ctx.victims:
+			action.victim_ids.append(victim.unit_id)
+		action.victims_resolved = true
 
 	for effect in def.effects:
 		effect.apply(ctx)
@@ -198,6 +195,13 @@ func _execute_ability_data(action: AbilityAction, def: AbilityData) -> void:
 	action.actor.update_visual()
 	if is_instance_valid(action.target):
 		action.target.update_visual()
+
+func _trigger_ability_ambush(actor: Unit, hidden_unit: Unit, tile: Vector2i) -> void:
+	hidden_unit.visible = true
+	hidden_unit.update_visual()
+	actor.state = Unit.State.MOVED
+	actor.update_visual()
+	ambush_triggered.emit(actor, hidden_unit, tile, true)
 
 func _execute_capture(action: CaptureAction) -> void:
 	if not action.move_path.is_empty():
@@ -231,31 +235,6 @@ func _execute_produce(action: ProduceAction) -> void:
 
 func _execute_end_turn(action: EndTurnAction) -> void:
 	turn_manager.end_turn(action.team)
-
-func _validate_special(action: SpecialAction) -> bool:
-	if action.actor.state == Unit.State.MOVED:
-		action_rejected.emit("Unidad ya actuó")
-		return false
-	if action.targets.is_empty():
-		action_rejected.emit("Sin targets")
-		return false
-	if action.ability_type == "VOLLEY":
-		var moving: bool = not action.move_path.is_empty() and action.move_path.back() != action.actor.grid_position
-		if moving or action.actor.grid_position != action.actor.original_position:
-			action_rejected.emit("VOLLEY no se puede usar después de moverse")
-			return false
-	return true
-
-func _execute_special(action: SpecialAction) -> void:
-	if not action.move_path.is_empty():
-		var destination = action.move_path.back()
-		if action.actor.grid_position != destination:
-			var move = MoveAction.new(action.actor, action.move_path)
-			await _execute_move(move)
-	match action.ability_type:
-		"THRUST": combat_system.execute_thrust(action.actor, action.targets)
-		"BASH":   combat_system.execute_bash(action.actor, action.targets)
-		"VOLLEY": combat_system.execute_volley(action.actor, action.targets)
 
 func check_ambush_at(moving_unit: Unit, tile: Vector2i, previous_tile: Vector2i) -> bool:
 	for unit in game_manager.all_units:
@@ -298,46 +277,6 @@ func execute_remote(action: BaseAction) -> void:
 	_executing_remote = false
 	var viewing_team = game_manager.local_player_id if game_manager.local_player_id > 0 else 1
 	fog_system.recalculate(viewing_team)
-
-func _validate_divide(action: DivideAction) -> bool:
-	var drone = action.actor as Drone
-	if not drone:
-		return false
-	if drone.state == Unit.State.MOVED:
-		action_rejected.emit("Unidad ya actuó")
-		return false
-	if game_manager.get_unit_at(action.target_pos, true) != null:
-		action_rejected.emit("Tile ocupado")
-		return false
-	return true
-
-func _execute_divide(action: DivideAction) -> void:
-	var drone = action.actor as Drone
-	if drone == null or drone.state == Unit.State.MOVED:
-		return
-	if game_manager.get_unit_at(action.target_pos, true) != null:
-		return
-	if not action.move_path.is_empty():
-		var destination = action.move_path.back()
-		if action.actor.grid_position != destination:
-			var move = MoveAction.new(action.actor, action.move_path)
-			await _execute_move(move)
-	var new_hp = int(drone.health * 0.4)
-	drone.health = new_hp
-	drone.state = Unit.State.MOVED
-	drone.update_visual()
-	var new_drone_scene = load("res://scenes/units/Drone.tscn")
-	if not _executing_remote:
-		action.new_unit_id = randi_range(1, 999999)
-	var new_drone = new_drone_scene.instantiate()
-	new_drone.data = drone.data
-	new_drone.team = drone.team
-	new_drone.unit_id = action.new_unit_id
-	new_drone.grid_position = action.target_pos
-	new_drone.health = new_hp
-	new_drone.state = Unit.State.MOVED
-	game_manager.current_map.get_node("Units").add_child(new_drone)
-	game_manager.register_unit(new_drone)
 
 func _validate_load(action: LoadAction) -> bool:
 	if not action.transport.can_load(action.actor):
@@ -399,59 +338,81 @@ func _execute_unload(action: UnloadAction) -> void:
 	transport.state = Unit.State.MOVED
 	transport.update_visual()
 
-func _validate_summon(action: AbilityAction) -> bool:
-	var shade = action.actor as Shade
-	var cost := 2 if action.ability == "SUMMON1" else 3
-	if shade.mana < cost:
+func _generate_unit_id() -> int:
+	var id := randi_range(1, 999999)
+	while game_manager.get_unit_by_id(id) != null:
+		id = randi_range(1, 999999)
+	return id
+
+func _validate_ability(action: AbilityAction) -> bool:
+	var caster := action.actor
+	var def := AbilityRegistry.get_ability(action.ability)
+	if def == null:
+		action_rejected.emit("Habilidad desconocida: %s" % action.ability)
+		return false
+	var shade := caster as Shade
+	if def.mana_cost > 0 and (shade == null or shade.mana < def.mana_cost):
 		action_rejected.emit("Maná insuficiente")
 		return false
-	if shade.state == Unit.State.MOVED:
+	if caster.health < def.min_caster_health:
+		action_rejected.emit("Vida insuficiente")
+		return false
+	if not def.can_use_after_move:
+		var moving: bool = not action.move_path.is_empty() and action.move_path.back() != caster.grid_position
+		if moving or caster.grid_position != caster.original_position:
+			action_rejected.emit("%s no se puede usar después de moverse" % def.display_name)
+			return false
+	if def.targeting == AbilityData.Targeting.DIRECTION:
+		return _validate_direction_target(action, caster, def)
+	if def.target_filter == AbilityData.TargetFilter.EMPTY_TILE \
+			or (def.targeting == AbilityData.Targeting.TILE and not def.target_needs_unit):
+		return _validate_tile_target(action, caster, def)
+	if not combat_system.can_use_ability_on(caster, def, action.target):
+		action_rejected.emit("No puede usar habilidad")
+		return false
+	return true
+
+## Validación de habilidades que apuntan a una casilla (vacía o con lo que haya).
+func _validate_tile_target(action: AbilityAction, caster: Unit, def: AbilityData) -> bool:
+	if caster.state == Unit.State.MOVED:
 		action_rejected.emit("Unidad ya actuó")
 		return false
 	var pos: Vector2i = action.target_pos
 	if not grid_system.is_in_bounds(pos):
 		action_rejected.emit("Casilla fuera del mapa")
 		return false
-	var origin: Vector2i = shade.grid_position
+	var origin: Vector2i = caster.grid_position
 	if not action.move_path.is_empty():
 		origin = action.move_path.back()
-	var dist = grid_system.manhattan_distance(origin, pos, true)
-	if dist > shade.ability_range:
+	if grid_system.manhattan_distance(origin, pos, def.use_wrap) > def.get_range(caster):
 		action_rejected.emit("Casilla fuera de rango")
 		return false
-	if game_manager.get_unit_at(pos, false) != null:
+	if def.is_empty_tile_ability() and _make_context(action, def).is_tile_blocked(pos):
 		action_rejected.emit("Casilla ocupada")
 		return false
 	return true
 
-func _execute_summon(action: AbilityAction) -> void:
-	var shade = action.actor as Shade
-	if shade == null or shade.state == Unit.State.MOVED:
-		return
-	var cost := 2 if action.ability == "SUMMON1" else 3
-	if shade.mana < cost:
-		return
-	shade.mana -= cost
-	var data_path := "res://data/units/dragon1_data.tres" if action.ability == "SUMMON1" else "res://data/units/dragon2_data.tres"
-	var unit_data: UnitData = load(data_path)
-	if not unit_data:
-		push_error("Summon: no se pudo cargar " + data_path)
-		return
-	if not _executing_remote:
-		action.new_unit_id = randi_range(1, 999999)
-		while game_manager.get_unit_by_id(action.new_unit_id) != null:
-			action.new_unit_id = randi_range(1, 999999)
-	var unit_scene = load("res://scenes/units/Unit.tscn")
-	var dragon = unit_scene.instantiate()
-	dragon.data = unit_data
-	dragon.team = shade.team
-	dragon.unit_id = action.new_unit_id
-	dragon.grid_position = action.target_pos
-	dragon.state = Unit.State.MOVED
-	if game_manager.current_element == GameManager.Element.WOOD:
-		dragon.summon_attack_bonus = 0.15
-	game_manager.current_map.get_node("Units").add_child(dragon)
-	game_manager.register_unit(dragon)
-	shade.state = Unit.State.MOVED
-	shade.update_visual()
-	dragon.update_visual()
+func _make_context(action: AbilityAction, def: AbilityData) -> AbilityContext:
+	var ctx := AbilityContext.new()
+	ctx.caster = action.actor
+	ctx.ability = def
+	ctx.target = action.target
+	ctx.target_pos = action.target_pos
+	ctx.direction = action.direction
+	ctx.game_manager = game_manager
+	ctx.combat_system = combat_system
+	ctx.grid_system = grid_system
+	ctx.fog_system = fog_system
+	return ctx
+
+func _validate_direction_target(action: AbilityAction, caster: Unit, def: AbilityData) -> bool:
+	if caster.state == Unit.State.MOVED:
+		action_rejected.emit("Unidad ya actuó")
+		return false
+	if action.direction not in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		action_rejected.emit("Dirección inválida")
+		return false
+	if _make_context(action, def).find_victims().is_empty():
+		action_rejected.emit("Sin objetivos")
+		return false
+	return true
