@@ -17,8 +17,9 @@ const TYPE_MULTIPLIERS: Dictionary = {
 		"Dragon:Sword":1.0,"Dragon:Archer":1.0,"Dragon:Spear":1.0,"Dragon:Cannon":1.0,"Dragon:Junker":1.0,"Dragon:Transport":1.0,"Dragon:Dragon":1.0,
 }
 
+# Reducción porcentual del daño recibido (0.2 = 20%). Negativo = recibe más daño. 1.0 = inmune.
 const DEFENSE_BONUSES: Dictionary = {
-		"PLAINS":4,"FOREST":6,"MOUNTAIN":8,"WALL":99,"ROAD":0,"RIVER":-4,"OCEAN":4,"BUILDING":10
+		"PLAINS":0.10,"FOREST":0.15,"MOUNTAIN":0.20,"WALL":1.0,"ROAD":0.0,"RIVER":-0.10,"OCEAN":0.10,"BUILDING":0.25
 }
 
 @onready var game_manager = $"../GameManager"
@@ -49,15 +50,12 @@ func execute_attack(attacker: Unit, target: Unit) -> void:
 		_handle_death(attacker)
 
 func calculate_damage(attacker: Unit, target: Unit) -> int:
+	return calculate_damage_with_hp(attacker, target, attacker.health)
+
+func calculate_damage_with_hp(attacker: Unit, target: Unit, attacker_hp: int) -> int:
 	var multiplier = _get_type_multiplier(attacker.get_effective_type(), target.get_effective_type())
-	var attack_mod = attacker.get_attack_multiplier()
-	var terrain = grid_system.get_terrain_type(target.grid_position)
-	var terrain_bonus = _get_defense_bonus(terrain)
-	if target.is_shade():
-		terrain_bonus = 0
-	var base = multiplier * attacker.attack * (1.0 + attacker.summon_attack_bonus) * attacker.health / 100.0
-	var final = int(max(0.0, base * attack_mod - target.get_total_defense(terrain_bonus)))
-	return final
+	var raw = multiplier * attacker.attack * (1.0 + attacker.summon_attack_bonus) * attacker_hp / 100.0
+	return finalize_damage(raw, attacker, target)
 
 func can_attack(attacker: Unit, target: Unit) -> bool:
 	if attacker.team == target.team:
@@ -105,8 +103,8 @@ func _handle_death(unit: Unit) -> void:
 func _get_type_multiplier(attacker_type: String, defender_type: String) -> float:
 	return TYPE_MULTIPLIERS.get(attacker_type + ":" + defender_type, 0.0)
 
-func _get_defense_bonus(terrain: String) -> int:
-	return DEFENSE_BONUSES.get(terrain, 0)
+func _get_defense_bonus(terrain: String) -> float:
+	return DEFENSE_BONUSES.get(terrain, 0.0)
 
 func preview_damage(attacker: Unit, target: Unit, multiplier: float = 1.0) -> Dictionary:
 	var dmg_to_target = int(calculate_damage(attacker, target) * multiplier)
@@ -129,12 +127,14 @@ func apply_direct_damage(target: Unit, amount: int) -> void:
 	else:
 		_handle_death(target)
 
-func calculate_damage_with_hp(attacker: Unit, target: Unit, attacker_hp: int) -> int:
-	var multiplier = _get_type_multiplier(attacker.get_effective_type(), target.get_effective_type())
-	var attack_mod = attacker.get_attack_multiplier()
-	var terrain = grid_system.get_terrain_type(target.grid_position)
-	var terrain_bonus = _get_defense_bonus(terrain)
-	if target.is_shade():
-		terrain_bonus = 0
-	var base = multiplier * attacker.attack * (1.0 + attacker.summon_attack_bonus) * attacker_hp / 100.0
-	return int(max(0.0, base * attack_mod - target.get_total_defense(terrain_bonus)))
+## Regla única de daño: el daño bruto se escala por los modificadores de ataque del
+## atacante (si aplica), se le resta la defensa del objetivo, y el terreno (si aplica)
+## reduce un porcentaje de lo que queda.
+func finalize_damage(raw: float, attacker: Unit, target: Unit, use_attack_modifiers: bool = true, use_terrain: bool = true) -> int:
+	if use_attack_modifiers:
+		raw *= attacker.get_attack_multiplier()
+	var damage := maxf(0.0, raw - target.get_total_defense())
+	if use_terrain and not target.is_shade():
+		var reduction := _get_defense_bonus(grid_system.get_terrain_type(target.grid_position))
+		damage *= 1.0 - minf(reduction, 1.0)
+	return int(damage)

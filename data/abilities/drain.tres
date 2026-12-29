@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3 uid="uid://lk3wduu5q8ck"]
+
+[ext_resource type="Script" uid="uid://cmcyjg3dx8ow" path="res://abilities/ability_effect.gd" id="1_58lmf"]
+[ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="2_0j4me"]
+[ext_resource type="Script" uid="uid://b57n4i4p5vb0p" path="res://abilities/effects/damage_effect.gd" id="2_js87e"]
+[ext_resource type="Script" uid="uid://bs2f0s1g18d5f" path="res://abilities/effects/gain_funds_effect.gd" id="3_mt7dl"]
+
+[sub_resource type="Resource" id="Resource_47rvd"]
+script = ExtResource("2_js87e")
+base_damage = 40.0
+damage_multiplier_when_element_active = 1.5
+uses_attack_modifiers = true
+uses_terrain_defense = true
+metadata/_custom_type_script = "uid://b57n4i4p5vb0p"
+
+[sub_resource type="Resource" id="Resource_r6jfi"]
+script = ExtResource("3_mt7dl")
+multiplier_when_element_active = 2.0
+metadata/_custom_type_script = "uid://bs2f0s1g18d5f"
+
+[resource]
+script = ExtResource("2_0j4me")
+id = "DRAIN"
+display_name = "Drain"
+mana_cost = 2
+use_wrap = true
+effects = Array[ExtResource("1_58lmf")]([SubResource("Resource_47rvd"), SubResource("Resource_r6jfi")])
+metadata/_custom_type_script = "uid://bp8pwevlvkj7i"

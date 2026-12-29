@@ -98,8 +98,8 @@ func get_defense_multiplier() -> float:
 		best = maxf(best, def.defense_multiplier)
 	return best
 
-func get_total_defense(terrain_bonus: int) -> int:
-	return roundi(defense * get_defense_multiplier()) + terrain_bonus
+func get_total_defense() -> int:
+	return roundi(defense * get_defense_multiplier())
 
 func get_status_turns(id: String) -> int:
 	return statuses.get(id, 0)

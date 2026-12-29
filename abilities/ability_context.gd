@@ -12,6 +12,8 @@ var ability: AbilityData
 var extra: Dictionary = {}
 ## Unidades alcanzadas por la habilidad. Las decide quien la usa y viajan en la acción.
 var victims: Array[Unit] = []
+## Daño efectivo aplicado por los efectos de esta habilidad (lo usan los efectos que reaccionan al daño).
+var damage_log: Array[Dictionary] = []
 
 var game_manager: GameManager
 var combat_system: CombatSystem
@@ -102,3 +104,11 @@ func find_hidden_blocker(pos: Vector2i) -> Unit:
 	if unit_at == null or unit_at.team == caster.team or _tile_seen_by_caster(pos, shade_layer):
 		return null
 	return unit_at
+
+func record_damage(unit: Unit, damage: int) -> void:
+	damage_log.append({
+		"unit": unit,
+		"damage": mini(damage, unit.health),
+		"health_before": unit.health,
+		"cost": unit.data.cost if unit.data else 0,
+	})

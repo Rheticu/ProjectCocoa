@@ -245,7 +245,8 @@ func _handle_right_click() -> void:
 			ui_layer.hide_ability_range()
 			_pending_ability = ""
 			mode = Mode.ACTION_MENU
-			if not game_manager.shade_view_enabled:
+			var caster = selection_system.selected_unit
+			if caster and game_manager.shade_view_enabled != caster.is_shade():
 				game_manager.toggle_shade_view()
 			ui_layer.show_action_menu(selection_system.selected_unit)
 

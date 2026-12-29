@@ -304,7 +304,7 @@ func _score_attack(unit: Unit, target: Unit, from_tile: Vector2i) -> float:
 	if score <= 0.0:
 		return -1.0
 	if not unit.is_shade():
-		score += combat_system._get_defense_bonus(grid_system.get_terrain_type(from_tile)) * 2.0
+		score += combat_system._get_defense_bonus(grid_system.get_terrain_type(from_tile)) * 40.0
 	return score
 
 func _find_best_attack(unit: Unit) -> Dictionary:
@@ -479,9 +479,15 @@ func _get_ability_enemy_targets() -> Array[Unit]:
 	return result
 
 func _scorch_damage(shade: Shade, target: Unit) -> int:
-	var mult := 2.5 if game_manager.current_element == GameManager.Element.FIRE else 1.0
-	return int(max(0.0, mult * shade.health / 5.0 - target.get_total_defense(0)))
-
+	var def := AbilityRegistry.get_ability("SCORCH")
+	if def == null:
+		return 0
+	var element_active: bool = GameManager.Element.keys()[game_manager.current_element] == shade.shade_element
+	for effect in def.effects:
+		var dmg := effect.preview_damage(shade, target, element_active, combat_system)
+		if dmg >= 0:
+			return dmg
+	return 0
 func _find_best_scorch(shade: Shade) -> Dictionary:
 	var targets = _get_ability_enemy_targets()
 	if targets.is_empty():
@@ -715,7 +721,7 @@ func _muddle_value(enemy: Unit) -> float:
 		var dmg: int = combat_system.calculate_damage(enemy, ally)
 		if dmg <= 0:
 			continue
-		var defense_total: int = ally.get_total_defense(0)
+		var defense_total: int = ally.get_total_defense()
 		var muddled: int = maxi(0, int((dmg + defense_total) / 3.0) - defense_total)
 		var cost: float = float(ally.data.cost) if ally.data else 1000.0
 		best = maxf(best, (float(dmg - muddled) / 100.0) * cost)

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=7 format=3 uid="uid://diho7r0p1gxsj"]
+[gd_resource type="Resource" script_class="UnitData" load_steps=8 format=3 uid="uid://diho7r0p1gxsj"]
 
 [ext_resource type="Script" uid="uid://bp8pwevlvkj7i" path="res://abilities/ability_data.gd" id="1_kwlho"]
 [ext_resource type="Script" uid="uid://vguawhqk205m" path="res://entities/unit_data.gd" id="1_mw721"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://w26kllqtxwvf" path="res://art/units/Earth_Shade/earth_shade_blue.png" id="2_r0hss"]
 [ext_resource type="Texture2D" uid="uid://bd3apetayksgv" path="res://art/units/Earth_Shade/earth_shade_red.png" id="3_5b0ei"]
 [ext_resource type="Resource" uid="uid://b3oe8yitfuxj" path="res://data/abilities/muddle_2.tres" id="3_qj87p"]
+[ext_resource type="Resource" uid="uid://lk3wduu5q8ck" path="res://data/abilities/drain.tres" id="4_511e1"]
 
 [resource]
 script = ExtResource("1_mw721")
@@ -17,5 +18,5 @@ shade_element = "EARTH"
 cost = 8000
 sprite_team1 = ExtResource("2_r0hss")
 sprite_team2 = ExtResource("3_5b0ei")
-abilities = Array[ExtResource("1_kwlho")]([ExtResource("2_511e1"), ExtResource("3_qj87p")])
+abilities = Array[ExtResource("1_kwlho")]([ExtResource("2_511e1"), ExtResource("3_qj87p"), ExtResource("4_511e1")])
 metadata/_custom_type_script = "uid://vguawhqk205m"

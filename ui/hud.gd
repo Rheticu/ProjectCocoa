@@ -175,8 +175,8 @@ func update_game_panel() -> void:
 	var current_team = turn_manager.current_team
 	var funds = game_manager.get_funds(local_team)
 	var income = game_manager.team1_income if local_team == 1 else game_manager.team2_income
-	funds_label.text = "$: %dk" % (funds / 1000)
-	income_label.text = "+$: %dk" % (income / 1000)
+	funds_label.text = "$: %.1fk" % (funds / 1000.0)
+	income_label.text = "+$: %.1fk" % (income / 1000.0)
 	if local_team == current_team:
 		turn_label.visible = true
 		turn_label.text = "Tu Turno"
