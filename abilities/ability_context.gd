@@ -6,7 +6,8 @@ var target: Unit
 var target_pos: Vector2i = Vector2i(-1, -1)
 var direction: Vector2i = Vector2i.ZERO
 var ability: AbilityData
-
+## Posición hipotética del lanzador (la IA evalúa casillas a las que todavía no se mueve).
+var simulated_caster_pos: Vector2i = Vector2i(-9999, -9999)
 
 # Datos extra que viajan por red (por ejemplo ids de unidades nuevas)
 var extra: Dictionary = {}
@@ -40,7 +41,7 @@ func get_area_tiles() -> Array[Vector2i]:
 	var by_direction := ability.targeting == AbilityData.Targeting.DIRECTION
 	var origin: Vector2i
 	if by_direction or ability.targeting == AbilityData.Targeting.SELF:
-		origin = caster.grid_position
+		origin = caster.grid_position if simulated_caster_pos == Vector2i(-9999, -9999) else simulated_caster_pos
 	elif target != null:
 		origin = target.grid_position
 	else:

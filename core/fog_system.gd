@@ -11,13 +11,8 @@ var _visible_tiles: Dictionary = {}
 var _shade_visible_tiles: Dictionary = {}
 var _last_known_building_team: Dictionary = {}  # building_position -> team
 
-var debug_reveal_all: bool = false
-
-var enabled: bool = true:
-	set(value):
-		enabled = value
-		if _fog_layer:
-			_fog_layer.visible = value
+## false = modo sin niebla: todo es visible y el juego opera sin reglas de visión.
+var enabled: bool = true
 
 func initialize(fog_layer: TileMapLayer, shade_fog_layer: TileMapLayer, shade_overlay: TileMapLayer) -> void:
 	_fog_layer = fog_layer
@@ -35,7 +30,7 @@ func recalculate(viewing_team: int) -> void:
 	for building in game_manager.all_buildings:
 		building.validate_capture()
 	if not enabled:
-		_update_capture_labels(viewing_team)
+		_apply_no_fog(viewing_team)
 		return
 	if not _fog_layer:
 		return
@@ -87,16 +82,15 @@ func _apply_fog(viewing_team: int) -> void:
 	for x in range(grid_system.map_size.x):
 		for y in range(grid_system.map_size.y):
 			var pos = Vector2i(x, y)
-			if debug_reveal_all or _visible_tiles.get(viewing_team, {}).has(pos):
+			if _visible_tiles.get(viewing_team, {}).has(pos):
 				_fog_layer.erase_cell(pos)
 			else:
 				_fog_layer.set_cell(pos, 0, Vector2i(0, 0))
 			if _shade_fog_layer:
-				if debug_reveal_all or _shade_visible_tiles.get(viewing_team, {}).has(pos):
+				if _shade_visible_tiles.get(viewing_team, {}).has(pos):
 					_shade_fog_layer.erase_cell(pos)
 				else:
 					_shade_fog_layer.set_cell(pos, 0, Vector2i(0, 0))
-
 
 	for building in game_manager.all_buildings:
 		var pos = building.building_position
@@ -133,13 +127,18 @@ func _update_capture_labels(viewing_team: int) -> void:
 			label.visible = false
 
 func _update_unit_visibility(viewing_team: int) -> void:
-	if debug_reveal_all:
-		for unit in game_manager.all_units:
-			unit.visible = not unit.is_loaded
-		return
 	var shade_view = game_manager.shade_view_enabled
+	if not enabled:
+		# Sin niebla: todo es visible en su propia capa.
+		for unit in game_manager.all_units:
+			if unit.is_loaded:
+				unit.visible = false
+			elif unit.is_shade():
+				unit.visible = shade_view
+			else:
+				unit.visible = true
+		return
 	for unit in game_manager.all_units:
-		# ... el resto igual que ahora
 		if unit.is_loaded:
 			unit.visible = false
 			continue
@@ -161,11 +160,26 @@ func is_visible(pos: Vector2i, team: int) -> bool:
 
 func update_shade_view(shade_enabled: bool, viewing_team: int) -> void:
 	_shade_overlay.visible = shade_enabled
-	_shade_fog_layer.visible = shade_enabled
-	_fog_layer.visible = not shade_enabled
+	_shade_fog_layer.visible = shade_enabled and enabled
+	_fog_layer.visible = (not shade_enabled) and enabled
 	_update_unit_visibility(viewing_team)
 
 func is_shade_visible(pos: Vector2i, team: int) -> bool:
 	if not enabled:
 		return true
 	return _shade_visible_tiles.get(team, {}).has(pos)
+
+func _apply_no_fog(viewing_team: int) -> void:
+	if _fog_layer:
+		_fog_layer.clear()
+		_fog_layer.visible = false
+	if _shade_fog_layer:
+		_shade_fog_layer.clear()
+		_shade_fog_layer.visible = false
+	for building in game_manager.all_buildings:
+		if building.building_type == "HQ":
+			building.show_as_team(building.team)
+		else:
+			building.update_visual()
+	_update_capture_labels(viewing_team)
+	_update_unit_visibility(viewing_team)

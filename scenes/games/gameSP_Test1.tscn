@@ -74,7 +74,7 @@ sources/0 = SubResource("TileSetAtlasSource_a8wo8")
 [node name="Game" type="Node2D"]
 script = ExtResource("1_enap7")
 map_scene = ExtResource("2_enap7")
-is_single_player = true
+fog_of_war_enabled = false
 
 [node name="GridSystem" type="Node" parent="."]
 script = ExtResource("3_xndg0")

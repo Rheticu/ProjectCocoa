@@ -21,7 +21,6 @@ const MIN_MARK_SCORE: float = 200.0
 const ENGAGE_RADIUS: int = 8
 const HQ_ALERT_MARGIN: int = 2     # un enemigo a (movimiento + 2) casillas del HQ es amenaza
 const HQ_DEFEND_RADIUS: int = 10   # solo responden unidades libres a esta distancia del HQ
-const SPECIAL_BY_TYPE: Dictionary = {"Sword": "THRUST", "Spear": "BASH", "Archer": "VOLLEY"}
 const SPECIAL_MIN_MATCHUP: float = -0.5
 const MIN_SPECIAL_SCORE: float = 150.0
 const AI_GROUND_TYPES: Array[String] = ["Sword", "Archer", "Spear", "Cannon", "Dragon"]
@@ -488,6 +487,7 @@ func _scorch_damage(shade: Shade, target: Unit) -> int:
 		if dmg >= 0:
 			return dmg
 	return 0
+
 func _find_best_scorch(shade: Shade) -> Dictionary:
 	var targets = _get_ability_enemy_targets()
 	if targets.is_empty():
@@ -810,85 +810,80 @@ func _find_forced_attack(unit: Unit, target: Unit) -> Dictionary:
 			best = {"tile": tile, "target": target, "score": float(combat_system.calculate_damage(unit, target))}
 	return best
 
-func _special_zone(ability: String, origin: Vector2i, dir: Vector2i, center: Vector2i) -> Array[Vector2i]:
-	var zone: Array[Vector2i] = []
-	match ability:
-		"THRUST":
-			zone.append(origin + dir)
-			zone.append(origin + dir * 2)
-		"BASH":
-			var side := Vector2i(dir.y, dir.x)
-			for o in [-1, 0, 1]:
-				zone.append(origin + dir + side * o)
-		"VOLLEY":
-			for d in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-				zone.append(center + d)
-	return zone
-
-func _special_options(ability: String, tile: Vector2i, unit: Unit) -> Array[Dictionary]:
-	var options: Array[Dictionary] = []
-	if ability == "VOLLEY":
-		for center in grid_system.get_tiles_in_range(tile, unit.attack_range, false):
-			options.append({"dir": Vector2i.ZERO, "zone": _special_zone(ability, tile, Vector2i.ZERO, center)})
-	else:
-		for dir in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			options.append({"dir": dir, "zone": _special_zone(ability, tile, dir, Vector2i.ZERO)})
-	return options
-
+## Mejor uso de una habilidad por dirección o de casilla libre. El área y el daño salen de los .tres.
 func _find_best_special(unit: Unit) -> Dictionary:
-	var ability: String = SPECIAL_BY_TYPE.get(unit.unit_type, "")
-	if ability == "":
+	if _get_visible_enemies(false).is_empty():
 		return {}
-	var enemies = _get_visible_enemies(false)
-	if enemies.is_empty():
-		return {}
-	var tiles: Array[Vector2i] = []
-	if ability == "VOLLEY":
-		tiles.append(unit.grid_position)  # VOLLEY solo sin moverse
-	else:
-		for t in movement_system.get_reachable_cells(unit):
-			if _is_tile_free_for(unit, t):
-				tiles.append(t)
 	var best: Dictionary = {}
 	var best_adjusted := 0.0
-	for tile in tiles:
-		for option in _special_options(ability, tile, unit):
-			var zone: Array[Vector2i] = option["zone"]
-			var hit: Array[Unit] = []
-			var score := 0.0
-			for enemy in enemies:
-				if not zone.has(enemy.grid_position):
+	for def in unit.get_abilities():
+		var by_direction := def.targeting == AbilityData.Targeting.DIRECTION
+		if not by_direction and not def.is_free_tile_ability():
+			continue
+		if not combat_system.can_use_ability_now(unit, def):
+			continue
+		var tiles: Array[Vector2i] = []
+		if def.can_use_after_move:
+			for t in movement_system.get_reachable_cells(unit):
+				if _is_tile_free_for(unit, t):
+					tiles.append(t)
+		else:
+			tiles.append(unit.grid_position)
+		for tile in tiles:
+			for option in _special_options(unit, def, tile):
+				var hit := _special_victims(unit, def, tile, option)
+				var score := 0.0
+				for enemy in hit:
+					if _matchup(unit, enemy) < SPECIAL_MIN_MATCHUP:
+						continue
+					var dmg := _special_damage(unit, def, enemy)
+					if dmg <= 0:
+						continue
+					var cost: float = float(enemy.data.cost) if enemy.data else 1000.0
+					score += (dmg / 100.0) * cost
+					if dmg >= enemy.health:
+						score += cost * 0.3
+				if score < MIN_SPECIAL_SCORE:
 					continue
-				hit.append(enemy)
-				if _matchup(unit, enemy) < SPECIAL_MIN_MATCHUP:
-					continue
-				var dmg: int = int(combat_system.calculate_damage(unit, enemy) * _special_factor(ability))
-				if dmg <= 0:
-					continue
-				var cost: float = float(enemy.data.cost) if enemy.data else 1000.0
-				score += (dmg / 100.0) * cost
-				if dmg >= enemy.health:
-					score += cost * 0.3
-			if score < MIN_SPECIAL_SCORE:
-				continue
-			var adjusted := score
-			if tile == unit.grid_position:
-				adjusted += 1.0  # desempate: preferir no moverse
-			if _is_own_producer_tile(tile):
-				adjusted -= PRODUCER_TILE_PENALTY
-			if adjusted > best_adjusted:
-				best_adjusted = adjusted
-				best = {"ability": ability, "tile": tile, "dir": option["dir"], "center": option.get("center", Vector2i(-1, -1)), "targets": hit, "score": score}
+				var adjusted := score
+				if tile == unit.grid_position:
+					adjusted += 1.0  # desempate: preferir no moverse
+				if _is_own_producer_tile(tile):
+					adjusted -= PRODUCER_TILE_PENALTY
+				if adjusted > best_adjusted:
+					best_adjusted = adjusted
+					best = {"ability": def.id, "tile": tile, "dir": option["dir"], "center": option["center"], "targets": hit, "score": score}
 	return best
 
-## Factor de daño de la habilidad, leído de su .tres.
-func _special_factor(ability: String) -> float:
-	var def := AbilityRegistry.get_ability(ability)
-	if def != null:
-		for effect in def.effects:
-			if effect is WeaponDamageEffect:
-				return (effect as WeaponDamageEffect).damage_factor
-	return 1.0
+func _special_options(unit: Unit, def: AbilityData, tile: Vector2i) -> Array[Dictionary]:
+	var options: Array[Dictionary] = []
+	if def.targeting == AbilityData.Targeting.DIRECTION:
+		for dir in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			options.append({"dir": dir, "center": Vector2i(-1, -1)})
+	else:
+		for center in grid_system.get_tiles_in_range(tile, def.get_range(unit), def.use_wrap):
+			options.append({"dir": Vector2i.ZERO, "center": center})
+	return options
+
+func _special_victims(unit: Unit, def: AbilityData, tile: Vector2i, option: Dictionary) -> Array[Unit]:
+	var ctx := AbilityContext.new()
+	ctx.caster = unit
+	ctx.ability = def
+	ctx.target_pos = option["center"]
+	ctx.direction = option["dir"]
+	ctx.simulated_caster_pos = tile
+	ctx.game_manager = game_manager
+	ctx.combat_system = combat_system
+	ctx.grid_system = grid_system
+	ctx.fog_system = fog_system
+	return ctx.find_victims()
+
+func _special_damage(unit: Unit, def: AbilityData, victim: Unit) -> int:
+	for effect in def.effects:
+		var dmg := effect.preview_damage(unit, victim, false, combat_system)
+		if dmg >= 0:
+			return dmg
+	return 0
 
 func _execute_special(unit: Unit, best: Dictionary) -> bool:
 	var ability: String = best["ability"]

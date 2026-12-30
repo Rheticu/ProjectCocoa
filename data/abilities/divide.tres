@@ -15,6 +15,7 @@ display_name = "Divide"
 min_caster_health = 40
 target_filter = 3
 range_source = 0
+use_wrap = true
 target_layer = 2
 hits_only_visible = false
 target_needs_unit = false

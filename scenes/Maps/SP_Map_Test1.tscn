@@ -1,4 +1,4 @@
-[gd_scene load_steps=62 format=4 uid="uid://b4cp4q5ratiu"]
+[gd_scene load_steps=37 format=4 uid="uid://b4cp4q5ratiu"]
 
 [ext_resource type="Texture2D" uid="uid://00f5seoj7dpb" path="res://art/maps/PlainsSheet1.png" id="1_8gt52"]
 [ext_resource type="Texture2D" uid="uid://dlvuinec2gwnr" path="res://art/maps/RoadsSheet1.png" id="2_fxq2x"]
@@ -10,44 +10,19 @@
 [ext_resource type="PackedScene" uid="uid://cbst1oom7mdbi" path="res://scenes/units/Unit.tscn" id="7_qhr6g"]
 [ext_resource type="Resource" uid="uid://ck7ajhuvf0wl6" path="res://data/units/sword_data.tres" id="8_y0e8n"]
 [ext_resource type="Texture2D" uid="uid://bqcg3j1i7wp6d" path="res://art/units/Sword/Sword1_Red.png" id="9_kyvm7"]
-[ext_resource type="Resource" uid="uid://cy8bxn1s3e3lc" path="res://data/units/archer_data.tres" id="10_wynxu"]
 [ext_resource type="Texture2D" uid="uid://cpun5jg4ytt1n" path="res://art/buildings/City/City_Blue.png" id="11_8wmh3"]
 [ext_resource type="Texture2D" uid="uid://dltmmbypolan6" path="res://art/units/Sword/Sword1_Blue.png" id="11_855kl"]
-[ext_resource type="Resource" uid="uid://kc6p0ij8gsd8" path="res://data/units/cannon_data.tres" id="11_kyvm7"]
-[ext_resource type="Texture2D" uid="uid://cbvpfvwp3g2i2" path="res://art/units/Archer/Archer1_Blue.png" id="11_vemfo"]
-[ext_resource type="PackedScene" uid="uid://cph1iqfjco8q" path="res://scenes/units/Shade.tscn" id="11_wynxu"]
-[ext_resource type="Resource" uid="uid://c8k1tlm0j5ocp" path="res://data/units/spear_data.tres" id="12_38bm5"]
-[ext_resource type="Texture2D" uid="uid://b20wkocvnb7xi" path="res://art/units/Cannon/Cannon1_Red.png" id="12_iwcs0"]
 [ext_resource type="Texture2D" uid="uid://cvvfjdeomufqh" path="res://art/buildings/City/City_Red.png" id="12_ni6jw"]
-[ext_resource type="Resource" uid="uid://4co3aue3mle4" path="res://data/units/shade_water_data.tres" id="12_wynxu"]
-[ext_resource type="Texture2D" uid="uid://b8m0sxuoi7l5t" path="res://art/units/Spear/Spear1_Blue.png" id="13_ck8j8"]
-[ext_resource type="Texture2D" uid="uid://deg6jkglk5g2o" path="res://art/units/Cannon/Cannon1_Blue.png" id="13_nxcak"]
-[ext_resource type="PackedScene" uid="uid://c041fih0urhca" path="res://scenes/units/Drone.tscn" id="15_hg6hw"]
-[ext_resource type="Resource" uid="uid://10axnlfjc535" path="res://data/units/shade_metal_data.tres" id="16_6xbqn"]
-[ext_resource type="Resource" uid="uid://dlwa7ab07pq1a" path="res://data/units/shade_wood_data.tres" id="16_8gt52"]
-[ext_resource type="Texture2D" uid="uid://nsg5j2rpj7e7" path="res://art/units/Drone/drone_red.png" id="16_405ja"]
-[ext_resource type="PackedScene" uid="uid://cnm1s21fjph1e" path="res://scenes/units/Transport.tscn" id="17_eeyab"]
-[ext_resource type="Texture2D" uid="uid://dhdlptok2byd6" path="res://art/units/Wood_Shade/wood_shade_blue.png" id="17_fxq2x"]
-[ext_resource type="Texture2D" uid="uid://diuj0e8l2rule" path="res://art/units/Metal_Shade/metal_shade_blue.png" id="17_qhr6g"]
-[ext_resource type="Texture2D" uid="uid://bd2esgwqsrs1j" path="res://art/units/Transport/Transport_Blue.png" id="18_ktbmj"]
 [ext_resource type="Texture2D" uid="uid://28e70ddmvhhy" path="res://art/buildings/Barracks/Barracks_Neutral.png" id="19_f0n7x"]
 [ext_resource type="PackedScene" uid="uid://p812134ba3to" path="res://scenes/buildings/Building.tscn" id="21_al14x"]
-[ext_resource type="Resource" uid="uid://pu4shykaiycb" path="res://data/units/shade_fire_data.tres" id="22_38bm5"]
 [ext_resource type="Resource" uid="uid://b415o307sl51" path="res://data/buildings/hq_data.tres" id="22_wmtxb"]
 [ext_resource type="Texture2D" uid="uid://c286ap667yxkj" path="res://art/buildings/HQ/HQ_Blue.png" id="23_al1f4"]
-[ext_resource type="Texture2D" uid="uid://bg8pvsshb5mfm" path="res://art/units/Fire_Shade/fire_shade_blue.png" id="23_ck8j8"]
-[ext_resource type="Resource" uid="uid://diho7r0p1gxsj" path="res://data/units/shade_earth_data.tres" id="23_nxcak"]
-[ext_resource type="Texture2D" uid="uid://w26kllqtxwvf" path="res://art/units/Earth_Shade/earth_shade_blue.png" id="24_855kl"]
 [ext_resource type="Texture2D" uid="uid://ci0w1pppy5wlf" path="res://art/buildings/HQ/HQ_Red.png" id="24_lg63v"]
 [ext_resource type="Resource" uid="uid://8dwvombq2dls" path="res://data/buildings/city_data.tres" id="25_bx1tm"]
 [ext_resource type="Texture2D" uid="uid://dvc6oxqd66i62" path="res://art/buildings/City/City_Neutral.png" id="26_4inj3"]
 [ext_resource type="Resource" uid="uid://cjqu3u4b2iwnt" path="res://data/buildings/barracks_data.tres" id="27_v2lu3"]
 [ext_resource type="Texture2D" uid="uid://ddipgcrb6qt7k" path="res://art/buildings/Barracks/Barracks_Blue.png" id="28_1eq8r"]
-[ext_resource type="Texture2D" uid="uid://du4atbr8b7tvh" path="res://art/units/Water_Shade/water_shade_blue.png" id="28_lp5mb"]
-[ext_resource type="Texture2D" uid="uid://ddqj5c0burn8j" path="res://art/units/Metal_Shade/metal_shade_red.png" id="28_tghv7"]
 [ext_resource type="Texture2D" uid="uid://b317sv37nyvo" path="res://art/buildings/Barracks/Barracks_Red.png" id="30_cjmx7"]
-[ext_resource type="Texture2D" uid="uid://j0v8g4nv1rem" path="res://art/units/Wood_Shade/wood_shade_red.png" id="30_ck8j8"]
-[ext_resource type="Texture2D" uid="uid://bepfp61e6g5mf" path="res://art/units/Drone/drone_blue.png" id="34_ck8j8"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hyr6f"]
 texture = ExtResource("1_8gt52")
@@ -217,192 +192,27 @@ metadata/_edit_lock_ = true
 metadata/_edit_lock_ = true
 
 [node name="Unit8" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(592, 48)
+position = Vector2(304, 272)
 team = 2
 data = ExtResource("8_y0e8n")
 
 [node name="Sprite2D" parent="Units/Unit8" index="0"]
 texture = ExtResource("9_kyvm7")
 
+[node name="Unit9" parent="Units" instance=ExtResource("7_qhr6g")]
+position = Vector2(208, 48)
+team = 2
+data = ExtResource("8_y0e8n")
+
+[node name="Sprite2D" parent="Units/Unit9" index="0"]
+texture = ExtResource("9_kyvm7")
+
 [node name="Unit14" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(432, 80)
+position = Vector2(368, 272)
 data = ExtResource("8_y0e8n")
 
 [node name="Sprite2D" parent="Units/Unit14" index="0"]
 texture = ExtResource("11_855kl")
-
-[node name="Unit15" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(464, 144)
-data = ExtResource("8_y0e8n")
-
-[node name="Sprite2D" parent="Units/Unit15" index="0"]
-texture = ExtResource("11_855kl")
-
-[node name="Unit16" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(368, 112)
-data = ExtResource("12_38bm5")
-
-[node name="Sprite2D" parent="Units/Unit16" index="0"]
-texture = ExtResource("13_ck8j8")
-
-[node name="Unit12" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(240, 272)
-team = 2
-data = ExtResource("11_kyvm7")
-
-[node name="Sprite2D" parent="Units/Unit12" index="0"]
-texture = ExtResource("12_iwcs0")
-
-[node name="Unit13" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(272, 240)
-data = ExtResource("11_kyvm7")
-
-[node name="Sprite2D" parent="Units/Unit13" index="0"]
-texture = ExtResource("13_nxcak")
-
-[node name="Unit6" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(496, 176)
-team = 3
-data = ExtResource("8_y0e8n")
-
-[node name="Sprite2D" parent="Units/Unit6" index="0"]
-texture = ExtResource("9_kyvm7")
-
-[node name="Unit17" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(272, 272)
-team = 3
-data = ExtResource("8_y0e8n")
-
-[node name="Sprite2D" parent="Units/Unit17" index="0"]
-texture = ExtResource("9_kyvm7")
-
-[node name="Unit18" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(624, 144)
-team = 3
-data = ExtResource("8_y0e8n")
-
-[node name="Sprite2D" parent="Units/Unit18" index="0"]
-texture = ExtResource("9_kyvm7")
-
-[node name="Unit10" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(432, 176)
-data = ExtResource("10_wynxu")
-
-[node name="Sprite2D" parent="Units/Unit10" index="0"]
-texture = ExtResource("11_vemfo")
-
-[node name="Unit11" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(16, 208)
-data = ExtResource("10_wynxu")
-
-[node name="Sprite2D" parent="Units/Unit11" index="0"]
-texture = ExtResource("11_vemfo")
-
-[node name="Unit7" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(208, 48)
-data = ExtResource("10_wynxu")
-
-[node name="Sprite2D" parent="Units/Unit7" index="0"]
-texture = ExtResource("11_vemfo")
-
-[node name="Unit9" parent="Units" instance=ExtResource("7_qhr6g")]
-position = Vector2(144, 16)
-data = ExtResource("10_wynxu")
-
-[node name="Sprite2D" parent="Units/Unit9" index="0"]
-texture = ExtResource("11_vemfo")
-
-[node name="Shade" parent="Units" instance=ExtResource("11_wynxu")]
-position = Vector2(528, 144)
-data = ExtResource("16_6xbqn")
-
-[node name="Sprite2D" parent="Units/Shade" index="0"]
-texture = ExtResource("17_qhr6g")
-
-[node name="Shade2" parent="Units" instance=ExtResource("11_wynxu")]
-position = Vector2(80, 208)
-data = ExtResource("22_38bm5")
-
-[node name="Sprite2D" parent="Units/Shade2" index="0"]
-texture = ExtResource("23_ck8j8")
-
-[node name="Shade4" parent="Units" instance=ExtResource("11_wynxu")]
-position = Vector2(592, 112)
-data = ExtResource("23_nxcak")
-
-[node name="Sprite2D" parent="Units/Shade4" index="0"]
-texture = ExtResource("24_855kl")
-
-[node name="Shade3" parent="Units" instance=ExtResource("11_wynxu")]
-position = Vector2(432, 144)
-data = ExtResource("16_8gt52")
-
-[node name="Sprite2D" parent="Units/Shade3" index="0"]
-texture = ExtResource("17_fxq2x")
-
-[node name="Shade5" parent="Units" instance=ExtResource("11_wynxu")]
-position = Vector2(176, 208)
-team = 2
-data = ExtResource("16_6xbqn")
-
-[node name="Sprite2D" parent="Units/Shade5" index="0"]
-texture = ExtResource("28_tghv7")
-
-[node name="Shade6" parent="Units" instance=ExtResource("11_wynxu")]
-position = Vector2(144, 112)
-data = ExtResource("12_wynxu")
-
-[node name="Sprite2D" parent="Units/Shade6" index="0"]
-texture = ExtResource("28_lp5mb")
-
-[node name="Shade7" parent="Units" instance=ExtResource("11_wynxu")]
-position = Vector2(80, 240)
-team = 2
-data = ExtResource("16_8gt52")
-
-[node name="Sprite2D" parent="Units/Shade7" index="0"]
-texture = ExtResource("30_ck8j8")
-
-[node name="Drone" parent="Units" instance=ExtResource("15_hg6hw")]
-position = Vector2(208, 176)
-team = 2
-
-[node name="Sprite2D" parent="Units/Drone" index="0"]
-texture = ExtResource("16_405ja")
-
-[node name="Drone5" parent="Units" instance=ExtResource("15_hg6hw")]
-position = Vector2(336, 80)
-team = 2
-
-[node name="Sprite2D" parent="Units/Drone5" index="0"]
-texture = ExtResource("16_405ja")
-
-[node name="Drone2" parent="Units" instance=ExtResource("15_hg6hw")]
-position = Vector2(240, 208)
-team = 2
-
-[node name="Sprite2D" parent="Units/Drone2" index="0"]
-texture = ExtResource("16_405ja")
-
-[node name="Drone3" parent="Units" instance=ExtResource("15_hg6hw")]
-position = Vector2(400, 272)
-team = 2
-
-[node name="Sprite2D" parent="Units/Drone3" index="0"]
-texture = ExtResource("16_405ja")
-
-[node name="Drone4" parent="Units" instance=ExtResource("15_hg6hw")]
-position = Vector2(208, 272)
-team = 1
-
-[node name="Sprite2D" parent="Units/Drone4" index="0"]
-texture = ExtResource("34_ck8j8")
-
-[node name="Transport" parent="Units" instance=ExtResource("17_eeyab")]
-position = Vector2(336, 112)
-
-[node name="Sprite2D" parent="Units/Transport" index="0"]
-texture = ExtResource("18_ktbmj")
 
 [node name="Buildings" type="Node2D" parent="."]
 metadata/_edit_lock_ = true
@@ -640,31 +450,8 @@ data = ExtResource("25_bx1tm")
 texture = ExtResource("26_4inj3")
 
 [editable path="Units/Unit8"]
-[editable path="Units/Unit14"]
-[editable path="Units/Unit15"]
-[editable path="Units/Unit16"]
-[editable path="Units/Unit12"]
-[editable path="Units/Unit13"]
-[editable path="Units/Unit6"]
-[editable path="Units/Unit17"]
-[editable path="Units/Unit18"]
-[editable path="Units/Unit10"]
-[editable path="Units/Unit11"]
-[editable path="Units/Unit7"]
 [editable path="Units/Unit9"]
-[editable path="Units/Shade"]
-[editable path="Units/Shade2"]
-[editable path="Units/Shade4"]
-[editable path="Units/Shade3"]
-[editable path="Units/Shade5"]
-[editable path="Units/Shade6"]
-[editable path="Units/Shade7"]
-[editable path="Units/Drone"]
-[editable path="Units/Drone5"]
-[editable path="Units/Drone2"]
-[editable path="Units/Drone3"]
-[editable path="Units/Drone4"]
-[editable path="Units/Transport"]
+[editable path="Units/Unit14"]
 [editable path="Buildings/Building"]
 [editable path="Buildings/Building8"]
 [editable path="Buildings/Building9"]

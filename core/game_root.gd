@@ -13,8 +13,8 @@ extends Node2D
 
 @export var map_scene: PackedScene
 @export var is_single_player: bool = false
-@export var debug_disable_fog: bool = false
-@export var debug_reveal_all: bool = false
+@export var fog_of_war_enabled: bool = true
+
 
 func _ready() -> void:
 	var map = map_scene.instantiate()  # map_scene es la variable exportada
@@ -31,10 +31,7 @@ func _ready() -> void:
 	fog_layer.visible = true
 	_fill_layer(shade_overlay)
 	fog_system.initialize(fog_layer, shade_fog_layer, shade_overlay)
-	# Debug: solo en builds de desarrollo, nunca en exportadas
-	if not OS.is_debug_build():
-		debug_reveal_all = false
-	fog_system.debug_reveal_all = debug_reveal_all
+	fog_system.enabled = fog_of_war_enabled
 	for unit in map.get_node("Units").get_children():
 		if unit is Unit:
 			unit.unit_id = randi_range(1, 999999)
@@ -85,7 +82,5 @@ func start_single_player_game() -> void:
 		else:
 			hud.show_turn_message("¡Turno enemigo!")
 	)
-	if debug_disable_fog:
-		fog_system.enabled = false
 	turn_manager.start_game()
 	fog_system.recalculate(1)
